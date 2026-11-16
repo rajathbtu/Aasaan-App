@@ -95,7 +95,7 @@ const Header: React.FC<{
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <SvgIcon name="sa-back" size={22} color={C.dark} />
+            <SvgIcon name="arrow-left" size={22} color={C.dark} />
           </TouchableOpacity>
         ))}
         <View style={[styles.titleContainer, keepTitleCenterAligned && styles.centeredTitleContainer]}>

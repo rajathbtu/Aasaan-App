@@ -80,7 +80,7 @@ const screens: Record<string, unknown> = {
       Create: 'create-request',
       MyRequests: 'my-requests',
       Available: 'available-requests',
-      Profile: 'profile',
+      Profile: 'user',
     },
   },
   // ---- Root-level screens (also registered post-auth in App.tsx) ----

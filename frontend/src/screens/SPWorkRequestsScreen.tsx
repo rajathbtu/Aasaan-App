@@ -48,6 +48,11 @@ const TAG_CONFIG: Record<string, string> = {
   Electrical: 'bolt',
 };
 
+/** SPProBanner layout heights (px) — the floating banner's Animated height
+ *  animates between these, and the list bottom padding tracks the same pair. */
+const BANNER_EXPANDED_HEIGHT = 188;
+const BANNER_COMPACT_HEIGHT = 62;
+
 async function translateValues(values: string[], locale: string, sourceLocale: string | undefined,
     isCancelled: () => boolean, onUpdate: (translations: Record<string, string>) => void) {
   const translations: Record<string, string> = {};
@@ -70,13 +75,13 @@ function translateText(value: string, locale: string, sourceLocale: string | und
 }
 
 /** Helper: ensure provider has completed profile before using this screen */
-function validateProviderProfile(user: any): { ok: boolean; next: 'services' | 'location' | null } {
+function validateProviderProfile(user: any): { ok: boolean; next: 'services' | 'pin' | null } {
   if (!user || user.role !== 'serviceProvider') return { ok: true, next: null };
   const sp = user.serviceProviderInfo || {};
   const hasServices = Array.isArray(sp.services) && sp.services.length > 0;
   const hasLocation = !!sp.location && typeof sp.location.lat === 'number' && typeof sp.location.lng === 'number';
   if (!hasServices) return { ok: false, next: 'services' };
-  if (!hasLocation) return { ok: false, next: 'location' };
+  if (!hasLocation) return { ok: false, next: 'pin' };
   return { ok: true, next: null };
 }
 
@@ -130,7 +135,7 @@ const SPWorkRequestsScreen: React.FC = () => {
   const [locationTranslations, setLocationTranslations] = useState<{ locale: string; values: Record<string, string> }>({ locale: '', values: {} });
   const [showProBanner, setShowProBanner] = useState(true);
   const [bannerExpanded, setBannerExpanded] = useState(true);
-  const bannerHeight = useRef(new Animated.Value(188)).current;
+  const bannerHeight = useRef(new Animated.Value(BANNER_EXPANDED_HEIGHT)).current;
   const manualBannerRef = useRef(false);
   const notificationRequestId = route.params?.highlightedRequestId as string | undefined;
   const [highlightedRequestId, setHighlightedRequestId] = useState<string | null>(notificationRequestId || null);
@@ -156,7 +161,7 @@ const SPWorkRequestsScreen: React.FC = () => {
   const compactBanner = useCallback(() => {
     setBannerExpanded(current => {
       if (!current) return current;
-      Animated.timing(bannerHeight, { toValue: 62, duration: 360, useNativeDriver: false }).start();
+      Animated.timing(bannerHeight, { toValue: BANNER_COMPACT_HEIGHT, duration: 360, useNativeDriver: false }).start();
       return false;
     });
   }, [bannerHeight]);
@@ -165,7 +170,7 @@ const SPWorkRequestsScreen: React.FC = () => {
     if (manual) manualBannerRef.current = true;
     setBannerExpanded(current => {
       if (current) return current;
-      Animated.timing(bannerHeight, { toValue: 188, duration: 360, useNativeDriver: false }).start();
+      Animated.timing(bannerHeight, { toValue: BANNER_EXPANDED_HEIGHT, duration: 360, useNativeDriver: false }).start();
       return true;
     });
   }, [bannerHeight]);
@@ -251,7 +256,7 @@ const SPWorkRequestsScreen: React.FC = () => {
         const v = validateProviderProfile(user);
         if (!v.ok) {
           if (v.next === 'services') navigation.navigate('SPSelectServices', { mode: 'onboarding', initialSelected: user?.serviceProviderInfo?.services || [] });
-          else if (v.next === 'location') navigation.navigate('LocationSelect');
+          else if (v.next === 'pin') navigation.navigate('LocationSelect');
           return;
         }
       }
@@ -279,7 +284,7 @@ const SPWorkRequestsScreen: React.FC = () => {
     const v = validateProviderProfile(user);
     if (!v.ok) {
       if (v.next === 'services') navigation.navigate('SPSelectServices', { mode: 'onboarding', initialSelected: user?.serviceProviderInfo?.services || [] });
-      else if (v.next === 'location') navigation.navigate('LocationSelect');
+      else if (v.next === 'pin') navigation.navigate('LocationSelect');
       return;
     }
     fetchRequests();
@@ -549,7 +554,8 @@ const SPWorkRequestsScreen: React.FC = () => {
     );
   }
 
-  const listPaddingBottom = bottomNavHeight + safeBottom + (bannerExpanded ? 188 : 62);
+  const listPaddingBottom = bottomNavHeight + safeBottom
+    + (bannerExpanded ? BANNER_EXPANDED_HEIGHT : BANNER_COMPACT_HEIGHT);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.background }}>
@@ -595,7 +601,7 @@ const SPWorkRequestsScreen: React.FC = () => {
 
       {/* .pro-banner — floats just above the bottom navigation */}
       {showProBanner && (
-        <Animated.View style={[styles.floatingBanner, { bottom: bottomNavHeight + safeBottom, height: bannerHeight, left: 13, right: 13, zIndex: 40 }]}>
+        <Animated.View style={[styles.floatingBanner, { bottom: bottomNavHeight + safeBottom, height: bannerHeight }]}>
           <SPProBanner
             expanded={bannerExpanded}
             onPress={handleBannerPress}

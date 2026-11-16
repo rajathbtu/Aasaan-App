@@ -28,7 +28,7 @@ import BlockingLoader from '../components/BlockingLoader';
 import AnimatedServiceIconLoader from '../components/AnimatedServiceIconLoader';
 import SingleSelectRadioModal from '../components/SingleSelectRadioModal';
 import Header from '../components/Header';
-import ProfileInfoRow from '../components/ProfileInfoRow';
+import ProfileInfoRow, { type ProfileRowTrailing } from '../components/ProfileInfoRow';
 import { BrandText } from '../components/BrandWord';
 import {
   ProfileActionRow,
@@ -45,6 +45,11 @@ import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/o
 type ProfileSelector = 'workSinceYear' | 'birthYear' | 'gender';
 type SavingField = ProfileSelector | 'name' | 'bio' | null;
 type Service = { id: string; name: string; category: string; tags?: string[] };
+
+/** Earliest year offered by the "working since" selector (1950 onwards). */
+const WORK_SINCE_FLOOR_YEAR = 1950;
+/** Earliest selectable birth year in the profile selectors. */
+const BIRTH_YEAR_FLOOR = 1945;
 
 /**
  * Profile screen — rebuilt to the approved design reference
@@ -142,12 +147,12 @@ const ProfileScreen: React.FC = () => {
 
   const currentYear = new Date().getFullYear();
   const workSinceYears = Array.from(
-    { length: currentYear - 1949 },
+    { length: currentYear - WORK_SINCE_FLOOR_YEAR + 1 },
     (_, index) => String(currentYear - index),
   );
   const latestEligibleBirthYear = currentYear - 14; // minimum age of 14 for service providers
   const birthYears = Array.from(
-    { length: latestEligibleBirthYear - 1945 + 1 },
+    { length: latestEligibleBirthYear - BIRTH_YEAR_FLOOR + 1 },
     (_, index) => String(latestEligibleBirthYear - index),
   );
 
@@ -191,6 +196,11 @@ const ProfileScreen: React.FC = () => {
     : services.length === 1
       ? t('profile.serviceAdded')
       : t('profile.servicesAdded', { count: services.length });
+
+  const ratingLabel = ratingCount
+    ? `${ratingAverage?.toFixed(1) ?? '0.0'} / 5 · ${t('profile.ratingCount', { count: ratingCount })}`
+    : t('profile.noRatingsYet');
+  const verifiedTrailing: ProfileRowTrailing = user?.aadhaarVerified ? 'lock' : 'chevron-right';
 
   const isBlocking = isLoggingOut
     || isUploadingPhoto
@@ -369,9 +379,7 @@ const ProfileScreen: React.FC = () => {
   const openLocationEditor = () => navigation.navigate('LocationSelect', { mode: 'edit' });
 
   const handleRatingPress = () => {
-    showToast(ratingCount
-      ? `${ratingAverage?.toFixed(1) ?? '0.0'} / 5 · ${t('profile.ratingCount', { count: ratingCount })}`
-      : t('profile.noRatingsYet'));
+    showToast(ratingLabel);
   };
 
   if (!user) {
@@ -475,7 +483,7 @@ const ProfileScreen: React.FC = () => {
             <ProfileInfoRow
               icon="shield"
               label={t('profilePhotoModeration.openQueue')}
-              trailing="chevron"
+              trailing="chevron-right"
               onPress={() => navigation.navigate('ProfileImageModeration')}
             />
           </ProfileCard>
@@ -494,11 +502,7 @@ const ProfileScreen: React.FC = () => {
           </View>
           <View style={styles.grow}>
             <Text style={styles.summaryLabel}>{t('profile.yourRating')}</Text>
-            <Text style={styles.summaryValue}>
-              {ratingCount
-                ? `${ratingAverage?.toFixed(1) ?? '0.0'} / 5 · ${t('profile.ratingCount', { count: ratingCount })}`
-                : t('profile.noRatingsYet')}
-            </Text>
+            <Text style={styles.summaryValue}>{ratingLabel}</Text>
           </View>
           <ProfileIcon name="chevron-right" size={18} color={C.trail} />
         </TouchableOpacity>
@@ -525,41 +529,14 @@ const ProfileScreen: React.FC = () => {
                   accessibilityLabel={t('profile.yourName')}
                 />
               ) : undefined}
-              trailing={user.aadhaarVerified ? 'lock' : 'chevron'}
+              trailing={verifiedTrailing}
               trailingNode={editingName ? (
-                <View style={styles.inlineActions}>
-                  {savingField === 'name' ? (
-                    <ActivityIndicator size="small" color={C.primary} />
-                  ) : (
-                    <>
-                      <TouchableOpacity
-                        onPress={() => { setEditingName(false); setNameDraft(user.name || ''); }}
-                        hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('common.cancel')}
-                      >
-                        <Text style={styles.inlineCancel}>{t('common.cancel')}</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={handleSaveName}
-                        disabled={!nameDraft.trim() || nameDraft.trim() === (user.name || '').trim()}
-                        hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('profile.saveInline')}
-                      >
-                        <Text
-                          style={[
-                            styles.inlineSave,
-                            (!nameDraft.trim() || nameDraft.trim() === (user.name || '').trim())
-                              && styles.inlineSaveDisabled,
-                          ]}
-                        >
-                          {t('profile.saveInline')}
-                        </Text>
-                      </TouchableOpacity>
-                    </>
-                  )}
-                </View>
+                <InlineEditActions
+                  saving={savingField === 'name'}
+                  saveDisabled={!nameDraft.trim() || nameDraft.trim() === (user.name || '').trim()}
+                  onCancel={() => { setEditingName(false); setNameDraft(user.name || ''); }}
+                  onSave={handleSaveName}
+                />
               ) : undefined}
               onPress={editingName ? undefined : handleNamePress}
               showDivider
@@ -580,7 +557,7 @@ const ProfileScreen: React.FC = () => {
               icon="globe"
               label={t('profile.languageLabel')}
               value={getLanguageDisplay(user.language || lang || 'en')}
-              trailing="chevron"
+              trailing="chevron-right"
               onPress={() => navigation.navigate('LanguageSelection', {
                 preferred: user.language || lang,
                 mode: 'edit',
@@ -592,7 +569,7 @@ const ProfileScreen: React.FC = () => {
               icon="users"
               label={t('profile.howYouUse')}
               value={isProvider ? t('profile.howYouUseProvider') : t('profile.howYouUseEndUser')}
-              trailing="chevron"
+              trailing="chevron-right"
               onPress={() => navigation.navigate('RoleSelect', { mode: 'edit' })}
             />
           </ProfileCard>
@@ -642,10 +619,10 @@ const ProfileScreen: React.FC = () => {
         {/* Service area (service providers only). */}
         {isProvider && (
           <View style={styles.section}>
-            <ProfileSectionHeading title={t('profile.serviceArea')} icon="map-pin" />
+            <ProfileSectionHeading title={t('profile.serviceArea')} icon="pin" />
             <View style={styles.statsRow}>
               <ProfileStatTile
-                icon="map-pin"
+                icon="pin"
                 label={t('profile.location')}
                 value={locationName || t('profile.noLocation')}
               />
@@ -677,7 +654,7 @@ const ProfileScreen: React.FC = () => {
                 icon="calendar"
                 label={t('profile.workSinceYear')}
                 value={workSinceYear ? String(workSinceYear) : t('profile.selectYear')}
-                trailing="chevron"
+                trailing="chevron-right"
                 onPress={() => setActiveSelector('workSinceYear')}
                 showDivider
               />
@@ -685,7 +662,7 @@ const ProfileScreen: React.FC = () => {
                 icon="calendar"
                 label={t('profile.birthYear')}
                 value={birthYear ? String(birthYear) : t('profile.selectYear')}
-                trailing={user.aadhaarVerified ? 'lock' : 'chevron'}
+                trailing={verifiedTrailing}
                 onPress={handleBirthYearPress}
                 showDivider
               />
@@ -693,12 +670,12 @@ const ProfileScreen: React.FC = () => {
                 icon="gender"
                 label={t('profile.gender')}
                 value={genderLabel || t('profile.genderPlaceholder')}
-                trailing={user.aadhaarVerified ? 'lock' : 'chevron'}
+                trailing={verifiedTrailing}
                 onPress={handleGenderPress}
                 showDivider
               />
               <ProfileInfoRow
-                icon="file-text"
+                icon="document"
                 label={t('profile.aboutMe')}
                 value={editingBio ? undefined : (bio || t('profile.addIntroduction'))}
                 valueNode={editingBio ? (
@@ -714,40 +691,14 @@ const ProfileScreen: React.FC = () => {
                     accessibilityLabel={t('profile.aboutMe')}
                   />
                 ) : undefined}
-                trailing="chevron"
+                trailing="chevron-right"
                 trailingNode={editingBio ? (
-                  <View style={styles.inlineActions}>
-                    {savingField === 'bio' ? (
-                      <ActivityIndicator size="small" color={C.primary} />
-                    ) : (
-                      <>
-                        <TouchableOpacity
-                          onPress={() => { setEditingBio(false); setBioDraft(bio); }}
-                          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('common.cancel')}
-                        >
-                          <Text style={styles.inlineCancel}>{t('common.cancel')}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={handleSaveBio}
-                          disabled={bioDraft.trim() === bio.trim()}
-                          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('profile.saveInline')}
-                        >
-                          <Text
-                            style={[
-                              styles.inlineSave,
-                              bioDraft.trim() === bio.trim() && styles.inlineSaveDisabled,
-                            ]}
-                          >
-                            {t('profile.saveInline')}
-                          </Text>
-                        </TouchableOpacity>
-                      </>
-                    )}
-                  </View>
+                  <InlineEditActions
+                    saving={savingField === 'bio'}
+                    saveDisabled={bioDraft.trim() === bio.trim()}
+                    onCancel={() => { setEditingBio(false); setBioDraft(bio); }}
+                    onSave={handleSaveBio}
+                  />
                 ) : undefined}
                 onPress={editingBio ? undefined : () => {
                   setEditingName(false);
@@ -787,7 +738,6 @@ const ProfileScreen: React.FC = () => {
         {isProvider && (
           <View style={styles.promoWrap}>
             <UpgradeProBanner
-              variant="card"
               onPress={() => navigation.navigate('Subscription')}
             />
           </View>
@@ -841,6 +791,47 @@ const ProfileScreen: React.FC = () => {
       <ErrorBanner error={profileError} onRetry={refreshUser} />
       {!isBottomTabsDisplayed && <SafeBottomBanner />}
       <BlockingLoader visible={isBlocking} />
+    </View>
+  );
+};
+
+/** Cancel/save cluster shared by the inline name and bio editors. */
+const InlineEditActions: React.FC<{
+  saving: boolean;
+  saveDisabled: boolean;
+  onCancel: () => void;
+  onSave: () => void;
+}> = ({ saving, saveDisabled, onCancel, onSave }) => {
+  const { t } = useI18n();
+  const { profile: C } = useTheme();
+  const styles = useMemo(() => makeStyles(C), [C]);
+  return (
+    <View style={styles.inlineActions}>
+      {saving ? (
+        <ActivityIndicator size="small" color={C.primary} />
+      ) : (
+        <>
+          <TouchableOpacity
+            onPress={onCancel}
+            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.cancel')}
+          >
+            <Text style={styles.inlineCancel}>{t('common.cancel')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onSave}
+            disabled={saveDisabled}
+            hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={t('profile.saveInline')}
+          >
+            <Text style={[styles.inlineSave, saveDisabled && styles.inlineSaveDisabled]}>
+              {t('profile.saveInline')}
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 };

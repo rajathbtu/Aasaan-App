@@ -21,6 +21,7 @@ import Header from '../components/Header';
 import EmptyState from '../components/EmptyState';
 import { useNotificationCount } from '../contexts/NotificationCountContext';
 import ErrorBanner from '../components/ErrorBanner';
+import ActionButton from '../components/ActionButton';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import { buildTimeAgo } from '../utils/commonUtils';
 import SafeBottomBanner from '../components/SafeBottomBanner';
@@ -42,8 +43,8 @@ type TypeStyle = {
 };
 
 const TYPE_STYLES: Record<string, TypeStyle> = {
-  newRequest: { icon: 'notif-briefcase' },
-  requestAccepted: { icon: 'notif-check-circle' },
+  newRequest: { icon: 'briefcase' },
+  requestAccepted: { icon: 'closed' },
   ratingPrompt: { icon: 'bell' },
   boostPromotion: { icon: 'bell' },
   autoClosed: { icon: 'bell' },
@@ -239,7 +240,7 @@ const NotificationsScreen: React.FC = () => {
           </Text>
           <Text style={styles.cardMessage}>{item.message}</Text>
           <View style={styles.timeRow}>
-            <SvgIcon name={isToday ? 'clock' : 'notif-calendar'} size={14} color={C.muted} style={styles.timeIcon} />
+            <SvgIcon name={isToday ? 'clock' : 'calendar'} size={14} color={C.muted} style={styles.timeIcon} />
             <Text style={styles.cardTime} numberOfLines={1} ellipsizeMode="tail">
               {timeAgo(item.createdAt)}
             </Text>
@@ -247,7 +248,7 @@ const NotificationsScreen: React.FC = () => {
         </View>
         <View style={styles.cardTrailing}>
           {unread && <View style={styles.unreadDot} />}
-          <SvgIcon name="notif-chevron-right" size={15} color={C.muted} style={styles.chevron} />
+          <SvgIcon name="chevron-right" size={15} color={C.muted} style={styles.chevron} />
         </View>
       </TouchableOpacity>
     );
@@ -287,7 +288,7 @@ const NotificationsScreen: React.FC = () => {
               {selectedItem.title || t('notifications.title')}
             </Text>
             <TouchableOpacity onPress={() => setSelectedItem(null)} style={styles.sheetClose} activeOpacity={0.7} accessibilityLabel="Close">
-              <SvgIcon name="notif-close" size={17} color={C.muted} />
+              <SvgIcon name="close" size={17} color={C.muted} />
             </TouchableOpacity>
           </View>
           <ScrollView
@@ -317,7 +318,7 @@ const NotificationsScreen: React.FC = () => {
 
   const tabs: Array<{ key: FilterKey; label: string; count: number; icon?: string }> = [
     { key: 'all', label: t('notifications.tabAll'), count: categoryCounts.all },
-    { key: 'work', label: t('notifications.tabWork'), count: categoryCounts.work, icon: 'notif-briefcase' },
+    { key: 'work', label: t('notifications.tabWork'), count: categoryCounts.work, icon: 'briefcase' },
     { key: 'updates', label: t('notifications.tabUpdates'), count: categoryCounts.updates, icon: 'bell' },
   ];
 
@@ -349,18 +350,16 @@ const NotificationsScreen: React.FC = () => {
         showNotification={false}
         titleStyle={styles.headerTitleLg}
         customRightComponent={
-          <TouchableOpacity
-            style={[styles.markButton, unreadCount === 0 && styles.markButtonDisabled]}
+          <ActionButton
+            leading={<SvgIcon name="check-double" size={16} color={unreadCount === 0 ? C.muted : C.markText} />}
+            buttonTitle={t('notifications.markAllRead')}
+            buttonTitleColor={unreadCount === 0 ? C.muted : C.markText}
             onPress={markAllRead}
-            activeOpacity={0.8}
             disabled={unreadCount === 0}
-            accessibilityLabel={t('notifications.markAllRead')}
-          >
-            <SvgIcon name="notif-check-double" size={16} color={unreadCount === 0 ? C.muted : C.markText} />
-            <Text style={[styles.markText, unreadCount === 0 && styles.markTextDisabled]} numberOfLines={1}>
-              {t('notifications.markAllRead')}
-            </Text>
-          </TouchableOpacity>
+            style={styles.markButton}
+            textStyle={styles.markText}
+            disabledStyle={styles.markButtonDisabled}
+          />
         }
       />
 
@@ -452,6 +451,8 @@ const makeStyles = (C: ProfilePalette) => StyleSheet.create({
     gap: 5,
     flexGrow: 0,
     flexShrink: 0,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   markButtonDisabled: {
     opacity: 0.45,
@@ -522,7 +523,7 @@ const makeStyles = (C: ProfilePalette) => StyleSheet.create({
     fontFamily: 'Inter-Bold',
   },
   tabCountActive: {
-    color: 'rgba(255,255,255,0.9)',
+    color: C.onPrimary90,
   },
   sectionHeader: {
     flexDirection: 'row',

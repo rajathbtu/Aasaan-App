@@ -33,9 +33,8 @@ import OtpInput from '../../../components/OtpInput';
 /** Stages the screen moves through during a verification attempt. */
 type KycState = 'idle' | 'sending' | 'awaiting_otp' | 'verifying' | 'success' | 'failed';
 
-const AADHAAR_LENGTH = 12;
 const OTP_LENGTH = 6;
-const RESEND_SECONDS = 60;
+const AADHAAR_LENGTH = 12;
 
 /** Human labels for the single-letter gender codes UIDAI returns. */
 const GENDER_LABEL: Record<string, string> = {

@@ -127,7 +127,7 @@ const WorkRequestCard: React.FC<WorkRequestCardProps> = ({
           </View>
           <View style={styles.verticalDivider} />
           <TouchableOpacity style={[styles.actionButton, styles.callButton]} disabled={!canCallCustomer} activeOpacity={0.7}>
-            <SvgIcon name={canCallCustomer ? 'phone' : 'x'} size={16} color={canCallCustomer ? C.brand : C.greyMuted} />
+            <SvgIcon name={canCallCustomer ? 'phone' : 'close'} size={16} color={canCallCustomer ? C.brand : C.greyMuted} />
             <Text style={[styles.actionText, { color: canCallCustomer ? C.brand : C.greyMuted }]}>{t('spRequests.call')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.actionButton, styles.interestButton]} activeOpacity={0.9}>

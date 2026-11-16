@@ -83,7 +83,7 @@ const SPProBanner: React.FC<Props> = ({ expanded, onPress, onClose, onUpgrade })
             style={styles.closeBtn}
             accessibilityRole="button"
             accessibilityLabel="Close banner">
-            <SvgIcon name="x" size={17} color={C.onPrimary} />
+            <SvgIcon name="close" size={17} color={C.onPrimary} />
           </TouchableOpacity>
         )}
       </View>

@@ -18,59 +18,18 @@ import { useI18n } from '../i18n';
 import Header from '../components/Header';
 import { Service, useServiceCatalog } from '../components/ServiceSelection';
 import InfoBanner from '../components/InfoBanner';
+import ActionButton from '../components/ActionButton';
 import ErrorBanner from '../components/ErrorBanner';
 import SafeBottomBanner from '../components/SafeBottomBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import SvgIcon from '../assets/icons';
+import { getServiceIcon } from '../utils/serviceIcon';
 
 /* Category icons — available for the three approved design categories. */
 const CATEGORY_ICONS: Record<string, string> = {
-  'Appliance Repair': 'ss-appliance',
-  'Beauty & Personal Care': 'ss-beauty',
-  Cleaning: 'ss-cleaning',
-};
-
-/* Real catalogue service ids → handoff SVG icons. */
-const SERVICE_ICON_MAP: Record<string, string> = {
-  ac_service_repair: 'ss-ac',
-  chimney_hob: 'ss-chimney',
-  gas_stove_hob: 'ss-flame',
-  geyser_service: 'ss-geyser',
-  inverter_ups: 'ss-battery',
-  microwave_oven: 'ss-microwave',
-  refrigerator_service: 'ss-fridge',
-  ro_water_purifier: 'ss-water',
-  tv_home_entertainment: 'ss-tv',
-  makeup_artist: 'ss-brush',
-  massage_spa: 'ss-spa',
-  mehendi_artist: 'ss-flower',
-  salon_beautician_at_home: 'ss-scissors',
-  home_cleaning: 'ss-cleaning',
-  specialized_cleaning: 'ss-cleaning',
-  floor_surface_cleaning: 'ss-cleaning',
-  pest_control: 'ss-cleaning',
-  water_tank_cleaning: 'ss-cleaning',
-};
-
-const getServiceIcon = (service: Service): string | null => {
-  const mapped = SERVICE_ICON_MAP[service.id];
-  if (mapped) return mapped;
-  const name = (service.name || '').toLowerCase();
-  if (name.includes('air condition') || /\bac\b/.test(name)) return 'ss-ac';
-  if (name.includes('chimney') || name.includes('hob')) return 'ss-chimney';
-  if (name.includes('gas') || name.includes('stove') || name.includes('flame')) return 'ss-flame';
-  if (name.includes('geyser')) return 'ss-geyser';
-  if (name.includes('inverter') || name.includes('ups')) return 'ss-battery';
-  if (name.includes('microwave') || name.includes('oven')) return 'ss-microwave';
-  if (name.includes('refrigerator') || name.includes('fridge')) return 'ss-fridge';
-  if (name.includes('purifier') || name.includes('water')) return 'ss-water';
-  if (name.includes('tv') || name.includes('television') || name.includes('entertainment')) return 'ss-tv';
-  if (name.includes('makeup')) return 'ss-brush';
-  if (name.includes('massage') || name.includes('spa')) return 'ss-spa';
-  if (name.includes('mehendi')) return 'ss-flower';
-  if (name.includes('salon') || name.includes('beautician') || name.includes('scissor')) return 'ss-scissors';
-  if (name.includes('clean')) return 'ss-cleaning';
-  return null;
+  'Appliance Repair': 'appliance',
+  'Beauty & Personal Care': 'spa',
+  Cleaning: 'cleaning',
 };
 
 const SPSelectServicesScreen: React.FC = () => {
@@ -222,7 +181,7 @@ const SPSelectServicesScreen: React.FC = () => {
       {/* Rounded search pill */}
       <View style={styles.searchWrap}>
         <View style={styles.searchBox}>
-          <SvgIcon name="ss-search" size={21} color={C.grey} style={styles.searchIcon} />
+          <SvgIcon name="search" size={21} color={C.grey} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder={t('sp.selectServices.searchPlaceholder')}
@@ -234,7 +193,7 @@ const SPSelectServicesScreen: React.FC = () => {
           />
           {searchQuery.trim() !== '' && (
             <TouchableOpacity style={styles.clearSearch} onPress={() => setSearchQuery('')} activeOpacity={0.7} accessibilityLabel="Clear search">
-              <SvgIcon name="ss-close" size={17} color={C.grey} />
+              <SvgIcon name="close" size={17} color={C.grey} />
             </TouchableOpacity>
           )}
         </View>
@@ -350,11 +309,7 @@ const SPSelectServicesScreen: React.FC = () => {
                               {svgIcon ? (
                                 <SvgIcon name={svgIcon as any} size={isFourColumn ? 31 : 34} color={C.brand} />
                               ) : (
-                                <Ionicons
-                                  name={(service.icon && (Ionicons as any).glyphMap[service.icon] ? service.icon : 'construct') as any}
-                                  size={isFourColumn ? 30 : 33}
-                                  color={C.brand}
-                                />
+                                <Ionicons name="construct" size={isFourColumn ? 30 : 33} color={C.brand} />
                               )}
                             </View>
                             <Text
@@ -416,22 +371,22 @@ const SPSelectServicesScreen: React.FC = () => {
                   {svc.name}
                 </Text>
                 <TouchableOpacity onPress={() => toggleService(svc.id)} style={styles.chipRemoveWrap} activeOpacity={0.7} accessibilityLabel={`Remove ${svc.name}`}>
-                  <SvgIcon name="ss-close" size={12} color={C.brand} />
+                  <SvgIcon name="close" size={12} color={C.brand} />
                 </TouchableOpacity>
               </View>
             ))}
           </ScrollView>
-          <TouchableOpacity
-            style={[styles.confirmButton, selected.length === 0 && styles.confirmButtonDisabled]}
+          <ActionButton
+            buttonTitle={t('common.confirm')}
+            buttonTitleColor={C.onPrimary}
+            backgroundColor={C.brand}
             onPress={handleContinue}
-            activeOpacity={0.8}
             disabled={selected.length === 0 || saving}
-          >
-            <Text style={styles.confirmButtonText}>
-              {t('common.confirm')}
-            </Text>
-            <SvgIcon name="ss-arrow-right" size={19} color={C.onPrimary} />
-          </TouchableOpacity>
+            trailing={<SvgIcon name="arrow-right" size={19} color={C.onPrimary} />}
+            style={styles.confirmButton}
+            textStyle={styles.confirmButtonText}
+            disabledStyle={styles.confirmButtonDisabled}
+          />
         </View>
         <ErrorBanner error={saveError} onRetry={handleContinue} />
       </View>
@@ -757,6 +712,7 @@ const makeStyles = (C: BasePalette) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
+    borderWidth: 0,
     shadowColor: '#007841',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,

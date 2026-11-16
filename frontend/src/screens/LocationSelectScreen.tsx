@@ -217,7 +217,7 @@ const LocationSelectScreen: React.FC = () => {
         {hasSelection && (
           <View style={[styles.locationCard, styles.cardShadow]}>
             <View style={styles.locIconCircle}>
-              <Ionicons name="location" size={16} color={C.brand} />
+              <Ionicons name="pin" size={16} color={C.brand} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.locationName} numberOfLines={2}>

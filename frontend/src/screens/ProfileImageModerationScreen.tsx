@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import { approveProfileImage, blockProfileImage, listProfileImagesForReview } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -23,7 +23,6 @@ interface ProfileImageCandidate {
 }
 
 const ProfileImageModerationScreen: React.FC = () => {
-  const navigation = useNavigation<any>();
   const { token } = useAuth();
   const { t } = useI18n();
   const { base: C } = useTheme();

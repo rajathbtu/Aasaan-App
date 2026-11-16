@@ -17,7 +17,7 @@ import { useTheme } from '../contexts/ThemeContext';
  * Animated service-icon loader — the Aasaanly brand loading indicator.
  *
  * All ten service glyphs stay mounted in one absolutely-positioned stack and
- * are cycled every 250ms. Only opacity, scale and vertical translation are
+ * are cycled every 300ms. Only opacity, scale and vertical translation are
  * animated, always with the native driver, so the JS thread stays free.
  * Icon artwork comes from the existing `assets/icons` SVG registry — no
  * duplicated assets, no extra animation dependency.
@@ -28,16 +28,16 @@ const SWITCH_INTERVAL_MS = 300;
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 const SERVICE_ICONS = [
-  'ss-ac',
-  'ss-water',
-  'ss-cleaning',
-  'ss-chimney',
-  'ss-geyser',
-  'ss-appliance',
-  'ss-tv',
-  'ss-microwave',
-  'ss-fridge',
-  'ss-brush',
+  'ac',
+  'water',
+  'cleaning',
+  'chimney',
+  'geyser',
+  'appliance',
+  'tv',
+  'microwave',
+  'fridge',
+  'brush',
 ] as const;
 
 type AnimatedServiceIconLoaderProps = {

@@ -2,22 +2,6 @@ import React from 'react';
 import { SvgXml } from 'react-native-svg';
 
 /**
- * Hero toolbox illustration — displayed in the hero/intro section.
- */
-export const HeroToolbox: React.FC<{ size?: number; color?: string }> = ({ size = 112 }) => (
-  <HeroToolboxSvg width={size} height={size * 120 / 150} />
-);
-
-export const HeroToolboxSvg: React.FC<{ width?: number; height?: number }> = ({ width = 112, height = 105 }) => (
-  <SvgXml
-    xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 120"><rect x="20" y="39" width="110" height="69" rx="13" fill="#00a96b"/><rect x="31" y="29" width="88" height="18" rx="6" fill="#087b50"/><path d="M48 30V19h54v11" fill="none" stroke="#087b50" stroke-width="8" stroke-linecap="round"/><path d="m47 10 14 8-8 31-13-5z" fill="#0d8b61"/><path d="m100 5 11 4-13 41-11-4z" fill="#8d99a5"/><circle cx="75" cy="74" r="5" fill="#b7f2d4"/><path d="M20 57h110" stroke="#078d59" stroke-width="4"/></svg>`}
-    width={width}
-    height={height}
-    style={{ flexShrink: 0 }}
-  />
-);
-
-/**
  * Air conditioner illustration — displayed in each work request card.
  */
 export const AirConditioner: React.FC<{ size?: number }> = ({ size = 96 }) => (
@@ -29,17 +13,6 @@ export const AirConditioner: React.FC<{ size?: number }> = ({ size = 96 }) => (
   />
 );
 
-/**
- * Customer avatar placeholder — displayed in each work request card.
- */
-export const CustomerAvatar: React.FC<{ size?: number }> = ({ size = 40 }) => (
-  <SvgXml
-    xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#e7edf2"/><text x="40" y="54" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" font-weight="700" fill="#25304a">W</text></svg>`}
-    width={size}
-    height={size}
-    style={{ flexShrink: 0 }}
-  />
-);
 /**
  * India flag — country prefix artwork (36×24).
  */

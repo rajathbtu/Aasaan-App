@@ -24,12 +24,13 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useI18n } from '../i18n';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import { buildTimeAgo, getDistanceKm } from '../utils/commonUtils';
-import { resolveServiceIconName } from '../utils/serviceIcon';
+import { isIconUrl, getRequestServiceIcon } from '../utils/serviceIcon';
 import ErrorBanner from '../components/ErrorBanner';
 import Header from '../components/Header';
 import RateAndReviewModal from '../components/RateAndReviewModal';
 import RequestTags from '../components/RequestTags';
 import EmptyState from '../components/EmptyState';
+import BoostBanner from '../components/BoostBanner';
 import ProfileAvatar from '../components/ProfileAvatar';
 import type { ConsumerPalette } from '../theme/palette';
 
@@ -232,13 +233,14 @@ const WorkRequestDetailsScreen: React.FC = () => {
   }, [providers, filter, requestCoords, responseMinutesOf]);
 
   const serviceName = request?.serviceName || request?.service || t('requestDetails.title');
-  /* Backend supplies serviceIcon as a Material icon NAME (e.g. "construct"),
-     not an image URL — only treat http(s)/data values as images. */
+  /* serviceIcon may be an artwork URL; only treat http(s)/data values as
+     images. Artwork comes from the service's icon (services master) —
+     see utils/serviceIcon. */
   const serviceIconUrl =
-    typeof request?.serviceIcon === 'string' && /^(https?:|data:)/.test(request.serviceIcon)
+    request && isIconUrl(request.serviceIcon)
       ? request.serviceIcon
       : null;
-  const serviceIconName = resolveServiceIconName(serviceName);
+  const serviceIconName = getRequestServiceIcon(request);
   const locationName = request?.locationName || request?.location?.name || t('userRequests.locationFallback');
   const status = (request?.status || 'active').toString().toLowerCase();
   const isCompleted = status === 'completed' || status === 'closed';
@@ -692,7 +694,7 @@ const WorkRequestDetailsScreen: React.FC = () => {
                 </Text>
               </View>
               <View style={[styles.location, { gap: 8 * s }]}>
-                <SvgIcon name="location" size={Math.max(19 * s, 13)} color={C.muted} />
+                <SvgIcon name="pin" size={Math.max(19 * s, 13)} color={C.muted} />
                 <Text style={styles.timeText} numberOfLines={1} ellipsizeMode="tail">
                   {locationName}
                 </Text>
@@ -715,7 +717,7 @@ const WorkRequestDetailsScreen: React.FC = () => {
               style={[styles.action, isCompleted && { opacity: 0.5 }]}
             >
               <View style={styles.actionIconTile}>
-                <SvgIcon name="sa-edit" size={20} color={C.primary} />
+                <SvgIcon name="edit" size={20} color={C.primary} />
               </View>
               <Text style={styles.actionLabel}>
                 {t('requestDetails.editTitle').replace(' ', '\n')}
@@ -830,35 +832,15 @@ const WorkRequestDetailsScreen: React.FC = () => {
             </View>
           </View>
 
-          {/* Boost banner — same container as WorkRequestCreatedScreen: mint
-              gradient, approved rocket artwork, copy + Boost button stacked */}
+          {/* Boost banner — shared BoostBanner (same container as the
+              request-created success screen) */}
           {/* Mint gradient banner — mapped to the family's heroMint pair
               (was #DDF8EF → #E7FAF4, sub-perceptual shift). */}
-          <LinearGradient
-            colors={[C.heroMintStart, C.heroMintMid]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.boostBanner, { borderRadius: 38 * s, marginTop: 30 * s, marginBottom: 20 * s }]}
-          >
-            <Image
-              source={require('../assets/illustrations/boost_rocket_illustration.png')}
-              style={[styles.boostArt, { width: 225 * s, height: 165 * s }]}
-              contentFit="contain"
-              cachePolicy="memory-disk"
-            />
-            <View style={styles.boostCopy}>
-              <Text style={styles.boostTitle}>{t('createRequest.created.boostTitle')}</Text>
-              <Text style={styles.boostBody} numberOfLines={2} ellipsizeMode="tail">
-                {t('createRequest.created.boostSubtitle')}
-              </Text>
-              <TouchableOpacity style={styles.boostCta} onPress={handleBoost} activeOpacity={0.7}>
-                <SvgIcon name="bolt" size={14} color={C.primary} style={{ marginRight: 6 }} />
-                <Text style={styles.boostCtaText} numberOfLines={1} ellipsizeMode="tail">
-                  {t('createRequest.created.boostButton')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
+          <BoostBanner
+            onPress={handleBoost}
+            scale={s}
+            style={{ borderRadius: 38 * s, marginTop: 30 * s, marginBottom: 20 * s }}
+          />
         </View>
       </ScrollView>
 
@@ -1202,59 +1184,6 @@ const makeStyles = (C: ConsumerPalette) =>
     fontSize: T.profile,
     fontFamily: 'Inter-Bold',
     color: C.profileText,
-  },
-  /* Boost banner — same container as WorkRequestCreatedScreen (mint gradient
-     card; horizontal margins come from the screen's padded content column) */
-  boostBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    overflow: 'hidden',
-    borderWidth: 1,
-    // 8%-alpha brand-green hairline: kept literal — translucent tint has no token.
-    borderColor: 'rgba(10,158,99,0.08)',
-  },
-  boostArt: {
-    alignSelf: 'flex-end',
-    flexShrink: 0,
-  },
-  boostCopy: {
-    flex: 1,
-    minWidth: 0,
-    borderLeftWidth: 1.5,
-    borderLeftColor: C.heroMintEnd,
-    paddingLeft: 12,
-    paddingVertical: 12,
-  },
-  boostTitle: {
-    fontSize: 15,
-    fontFamily: 'Inter-Bold',
-    color: C.primaryDark,
-    marginBottom: 3,
-  },
-  boostBody: {
-    fontSize: 12,
-    fontFamily: 'Inter',
-    color: C.muted,
-    lineHeight: 16,
-  },
-  boostCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-    // Was rgba(255,255,255,0.72): see providers note.
-    backgroundColor: C.white,
-    borderWidth: 2,
-    borderColor: C.deepGreen,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginTop: 9,
-  },
-  boostCtaText: {
-    fontSize: 12.5,
-    fontFamily: 'Inter-Bold',
-    color: C.primaryDark,
   },
 });
 

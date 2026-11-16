@@ -550,6 +550,7 @@ const profileLight = {
   // — cross-mode helpers —
   /** Text/icons sitting on a primary/brand-colored fill. */
   onPrimary: '#FFFFFF',
+  onPrimary90: 'rgba(255,255,255,0.9)',
   /** Modal / sheet backdrop. */
   scrim: 'rgba(17, 24, 39, 0.5)',
   /** Dark-mode Switch off-track (ProfileScreen). */
@@ -597,6 +598,7 @@ const profileDark: Record<keyof typeof profileLight, string> = {
   markText: '#3DD68C',
   skeletonBlock: '#232E29',
   onPrimary: '#FFFFFF',
+  onPrimary90: 'rgba(255,255,255,0.9)',
   scrim: 'rgba(0, 0, 0, 0.65)',
   switchOff: '#3A4A42',
 };

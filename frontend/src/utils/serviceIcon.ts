@@ -1,41 +1,48 @@
 import type { ComponentProps } from 'react';
-import SvgIcon from '../assets/icons';
+import SvgIcon, { isRegisteredIcon } from '../assets/icons';
 
 type SvgIconName = ComponentProps<typeof SvgIcon>['name'];
 
-/**
- * Resolve a service (or work-request) name into one of the approved
- * service-selection SVG icons (`ss-*`), so request cards, the success
- * screen and the boost screen all show the correct category artwork
- * instead of a hardcoded AC illustration.
- *
- * Keyword matching mirrors the catalogue mapping used on
- * SPSelectServicesScreen; unknown names fall back to a neutral tool icon.
- */
-const KEYWORD_RULES: Array<{ test: RegExp; icon: SvgIconName }> = [
-  { test: /air\s*condition|\bac\b/i, icon: 'ss-ac' },
-  { test: /chimney|hob/i, icon: 'ss-chimney' },
-  { test: /gas|stove|flame/i, icon: 'ss-flame' },
-  { test: /geyser|water\s*heater/i, icon: 'ss-geyser' },
-  { test: /inverter|\bups\b|battery/i, icon: 'ss-battery' },
-  { test: /microwave|oven/i, icon: 'ss-microwave' },
-  { test: /refrigerator|fridge/i, icon: 'ss-fridge' },
-  { test: /purifier|ro\b|water/i, icon: 'ss-water' },
-  { test: /\btv\b|television|entertainment/i, icon: 'ss-tv' },
-  { test: /makeup|brush/i, icon: 'ss-brush' },
-  { test: /massage|spa/i, icon: 'ss-spa' },
-  { test: /mehendi|flower/i, icon: 'ss-flower' },
-  { test: /salon|beautician|scissor|hair/i, icon: 'ss-scissors' },
-  { test: /clean|pest|sweep/i, icon: 'ss-cleaning' },
-  { test: /appliance/i, icon: 'ss-appliance' },
-  { test: /beauty|personal\s*care/i, icon: 'ss-beauty' },
-];
+/** Fallback artwork when a request/service carries no icon. */
+export const FALLBACK_SERVICE_ICON: SvgIconName = 'wrench';
 
-export function resolveServiceIconName(name?: string | null): SvgIconName {
-  const value = (name || '').toLowerCase();
-  if (!value.trim()) return 'wrench';
-  for (const rule of KEYWORD_RULES) {
-    if (rule.test.test(value)) return rule.icon;
-  }
-  return 'wrench';
-}
+/**
+ * Artwork key for a catalogue service row — comes straight from the services
+ * master (`icon` column, synced from Aasaan_Services_Master.csv) so the icon
+ * travels with the same data as the service name/category — no frontend
+ * keyword mapping. Empty means "no approved artwork": callers render their
+ * generic fallback.
+ */
+export const getServiceIcon = (service?: { icon?: string | null } | null): string | null => {
+  const icon = service?.icon;
+  if (!icon) return null;
+  /* Remote artwork passes through untouched; a key the registry cannot
+     render (stale DB/offline-cache values that predate the registry, or
+     typos) resolves to `null` so callers show their generic fallback icon
+     instead of a blank space. */
+  if (isIconUrl(icon)) return icon;
+  return isRegisteredIcon(icon) ? icon : null;
+};
+
+/**
+ * Artwork key for a work request. The backend resolves it from the services
+ * master at read time (`serviceIcon` on every request payload); legacy
+ * payloads, unknown services or keys the registry cannot render fall back
+ * to the wrench.
+ */
+export const getRequestServiceIcon = (
+  request?: { serviceIcon?: string | null } | null,
+): SvgIconName => {
+  const icon = request?.serviceIcon;
+  if (!icon) return FALLBACK_SERVICE_ICON;
+  if (isIconUrl(icon)) return icon as SvgIconName;
+  return isRegisteredIcon(icon) ? (icon as SvgIconName) : FALLBACK_SERVICE_ICON;
+};
+
+/**
+ * True when a request's `serviceIcon` carries its own artwork URL rather
+ * than an artwork URL. Shared by the boost, created and details screens so
+ * the URL/key distinction is decided in exactly one place.
+ */
+export const isIconUrl = (value: unknown): value is string =>
+  typeof value === 'string' && /^(https?:|data:)/.test(value);

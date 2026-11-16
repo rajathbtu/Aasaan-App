@@ -603,7 +603,7 @@ const LocationSearch = React.forwardRef<{
                     accessibilityRole="button"
                     accessibilityLabel="Toggle map layers"
                   >
-                    <SvgIcon name="sa-layers" size={24} color={C.dark} />
+                    <SvgIcon name="layers" size={24} color={C.dark} />
                   </TouchableOpacity>
                 </View>
               )}

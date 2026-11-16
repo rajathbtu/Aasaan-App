@@ -18,7 +18,7 @@ import { useI18n } from '../i18n';
 import { WebView } from 'react-native-webview';
 import Header from '../components/Header';
 import ActionButton from '../components/ActionButton';
-import OtpInput from '../components/OtpInput';
+import OtpInput, { OTP_LENGTH } from '../components/OtpInput';
 import { spacing, radius } from '../theme';
 import type { BasePalette } from '../theme/palette';
 import { useTheme } from '../contexts/ThemeContext';
@@ -40,7 +40,7 @@ const OTPVerificationScreen: React.FC = () => {
   const { t, lang } = useI18n(user?.language || language);
 
   const handleVerify = async () => {
-    if (otp.length < 4) {
+    if (otp.length < OTP_LENGTH) {
       Alert.alert(t('common.invalidOtp'), t('common.invalidOtpDesc'));
       return;
     }

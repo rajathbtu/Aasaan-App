@@ -7,7 +7,6 @@ import {
   Alert,
   ScrollView,
   BackHandler,
-  ActivityIndicator,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +17,7 @@ import { RoleNeighborhood, RoleConsumerArt, RoleExpertArt } from '../assets/imag
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import BlockingLoader from '../components/BlockingLoader';
+import BottomCTA from '../components/BottomCTA';
 import type { BasePalette } from '../theme/palette';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -173,11 +173,11 @@ const RoleSelectScreen: React.FC = () => {
           <RoleCard
             role="serviceProvider"
             label={t('roleSelect.spSubtitle')}
-            labelIcon="notif-briefcase"
+            labelIcon="briefcase"
             title={t('roleSelect.spTitle')}
             description={t('roleSelect.spDesc')}
             benefits={[
-              { icon: 'notif-calendar', lines: t('roleSelect.benefitGetWork').split('\n') },
+              { icon: 'calendar', lines: t('roleSelect.benefitGetWork').split('\n') },
               { icon: 'coins', lines: t('roleSelect.benefitIncreaseEarnings').split('\n') },
               { icon: 'award', lines: t('roleSelect.benefitBuildYourBrand').split('\n') },
             ]}
@@ -188,25 +188,20 @@ const RoleSelectScreen: React.FC = () => {
         <Text style={styles.selectionHint}>{t('roleSelect.changeRoleNote')}</Text>
       </ScrollView>
 
-      {/* Fixed bottom confirm CTA */}
-      <View style={[styles.footer, { paddingBottom: 14 + insets.bottom }]}>
-        <TouchableOpacity
-          style={[styles.confirmButton, (!selectedRole || saving) && styles.confirmButtonDisabled]}
-          onPress={confirmSelection}
-          disabled={!selectedRole || saving}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel={t('roleSelect.confirmButton')}>
-          {saving ? (
-            <ActivityIndicator color={C.onPrimary} />
-          ) : (
-            <>
-              <Text style={styles.confirmText}>{t('roleSelect.confirmButton')}</Text>
-              <SvgIcon name="ss-arrow-right" size={19} color={C.onPrimary} />
-            </>
-          )}
-        </TouchableOpacity>
-      </View>
+      {/* Fixed bottom confirm CTA — shared BottomCTA, solid brand-green fill */}
+      <BottomCTA
+        buttonText={t('roleSelect.confirmButton')}
+        onPress={confirmSelection}
+        isLoading={saving}
+        isDisabled={!selectedRole || saving}
+        activeOpacity={0.85}
+        backgroundColor={C.green2}
+        trailingIcon={<SvgIcon name="arrow-right" size={19} color={C.onPrimary} />}
+        buttonStyle={styles.confirmButton}
+        disabledStyle={styles.confirmButtonDisabled}
+        textStyle={styles.confirmText}
+        containerStyle={[styles.footer, { marginBottom: 0, paddingBottom: 14 + insets.bottom }]}
+      />
       <BlockingLoader visible={saving} />
     </View>
   );

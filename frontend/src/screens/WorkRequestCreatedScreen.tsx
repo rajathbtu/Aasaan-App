@@ -18,10 +18,11 @@ import { consumerFonts, spacing } from '../theme';
 import type { ConsumerPalette } from '../theme/palette';
 import { useTheme } from '../contexts/ThemeContext';
 import { buildTimeAgo } from '../utils/commonUtils';
-import { resolveServiceIconName } from '../utils/serviceIcon';
+import { isIconUrl, getRequestServiceIcon } from '../utils/serviceIcon';
 import SvgIcon from '../assets/icons';
 import ActionButton from '../components/ActionButton';
 import { BrandWord } from '../components/BrandWord';
+import BoostBanner from '../components/BoostBanner';
 import RequestTags from '../components/RequestTags';
 
 /**
@@ -71,15 +72,14 @@ const WorkRequestCreatedScreen: React.FC = () => {
     locationName: locationNameParam ?? request.locationName,
   };
 
-  /* The API returns serviceIcon as a Material icon NAME (e.g. "construct"),
-     not an image URL — only render it as an image when it is a real URL;
-     otherwise fall back to the resolved category SVG icon (same treatment
-     as the My Requests list cards). */
+  /* The API's serviceIcon may be an artwork URL; only render it as an image
+     when it is a real URL — otherwise use the service's design icon from the
+     services master (same treatment as the My Requests list cards). */
   const serviceIconUrl =
-    typeof displayRequest?.serviceIcon === 'string' && /^(https?:|data:)/.test(displayRequest.serviceIcon)
+    isIconUrl(displayRequest?.serviceIcon)
       ? displayRequest.serviceIcon
       : null;
-  const serviceIconName = resolveServiceIconName(displayRequest?.serviceName);
+  const serviceIconName = getRequestServiceIcon(displayRequest);
   const createdLabel = t('createRequest.created.createdBadge');
   /* Card content mirrors WorkRequestDetailsScreen: title, category, tags,
      relative time and location rows. */
@@ -263,7 +263,7 @@ const WorkRequestCreatedScreen: React.FC = () => {
               </Text>
             </View>
             <View style={[styles.location, { gap: 8 * cardS }]}>
-              <SvgIcon name="location" size={Math.max(19 * cardS, 13)} color={C.muted} />
+              <SvgIcon name="pin" size={Math.max(19 * cardS, 13)} color={C.muted} />
               <Text style={styles.timeText} numberOfLines={1} ellipsizeMode="tail">
                 {cardLocationName}
               </Text>
@@ -300,7 +300,7 @@ const WorkRequestCreatedScreen: React.FC = () => {
               <React.Fragment key={step.n}>
                 {index > 0 && (
                   <View style={[styles.stepArrowSlot, { marginTop: 34 * s, width: 28 * s + 6 }]}>
-                    <SvgIcon name="chevron" size={Math.max(29 * s, 14)} color={C.muted} />
+                    <SvgIcon name="chevron-right" size={Math.max(29 * s, 14)} color={C.muted} />
                   </View>
                 )}
                 <View style={styles.stepColumn}>
@@ -325,31 +325,11 @@ const WorkRequestCreatedScreen: React.FC = () => {
         {/* Boost banner — mint gradient banner with approved rocket artwork;
             the Boost action sits below the copy so the title and subtitle
             keep the full text width (per approved layout feedback). */}
-        <LinearGradient
-          colors={[C.heroMintStart, C.heroMintMid]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
+        <BoostBanner
+          onPress={handleBoost}
+          scale={s}
           style={[styles.boostBanner, { borderRadius: 38 * s, marginTop: 30 * s }]}
-        >
-          <Image
-            source={require('../assets/illustrations/boost_rocket_illustration.png')}
-            style={[styles.boostRocket, { width: 225 * s, height: 165 * s }]}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-          />
-          <View style={styles.boostCopy}>
-            <Text style={styles.boostTitle}>{t('createRequest.created.boostTitle')}</Text>
-            <Text style={styles.boostSubtitle} numberOfLines={2} ellipsizeMode="tail">
-              {t('createRequest.created.boostSubtitle')}
-            </Text>
-            <TouchableOpacity style={styles.boostButton} onPress={handleBoost} activeOpacity={0.7}>
-              <SvgIcon name="bolt" size={14} color={C.primary} style={{ marginRight: 6 }} />
-              <Text style={styles.boostButtonTitle} numberOfLines={1} ellipsizeMode="tail">
-                {t('createRequest.created.boostButton')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </LinearGradient>
+        />
       </ScrollView>
     </View>
   );
@@ -638,59 +618,10 @@ const makeStyles = (C: ConsumerPalette) =>
     lineHeight: 15.5,
     textAlign: 'center',
   },
-  /* Boost banner */
+  /* Boost banner — outer margins/radius only; chrome lives in BoostBanner */
   boostBanner: {
     marginHorizontal: spacing.lg,
     marginBottom: spacing.xl,
-    flexDirection: 'row',
-    alignItems: 'center',
-    overflow: 'hidden',
-    borderWidth: 1,
-    // 8%-alpha brand-green hairline: kept literal — translucent tint has no token.
-    borderColor: 'rgba(10,158,99,0.08)',
-  },
-  boostRocket: {
-    alignSelf: 'flex-end',
-    flexShrink: 0,
-  },
-  boostCopy: {
-    flex: 1,
-    minWidth: 0,
-    borderLeftWidth: 1.5,
-    borderLeftColor: C.heroMintEnd,
-    paddingLeft: 12,
-    paddingVertical: 12,
-  },
-  boostTitle: {
-    fontSize: 15,
-    fontFamily: consumerFonts.bold,
-    color: C.primaryDark,
-    marginBottom: 3,
-  },
-  boostSubtitle: {
-    fontSize: 12,
-    fontFamily: consumerFonts.regular,
-    color: C.muted,
-    lineHeight: 16,
-  },
-  boostButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-start',
-    // Was rgba(255,255,255,0.72): see requestCard note.
-    backgroundColor: C.white,
-    borderWidth: 2,
-    borderColor: C.deepGreen,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginTop: 9,
-  },
-  boostButtonTitle: {
-    fontSize: 12.5,
-    fontFamily: consumerFonts.bold,
-    color: C.primaryDark,
   },
   primaryButton: {
     paddingVertical: spacing.md,

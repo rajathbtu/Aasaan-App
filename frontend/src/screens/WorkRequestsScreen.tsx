@@ -21,7 +21,7 @@ import { consumerFonts, spacing } from '../theme';
 import type { ConsumerPalette } from '../theme/palette';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import { buildTimeAgo } from '../utils/commonUtils';
-import { resolveServiceIconName } from '../utils/serviceIcon';
+import { getRequestServiceIcon } from '../utils/serviceIcon';
 import SkeletonLoader from '../components/SkeletonLoader';
 import SvgIcon from '../assets/icons';
 
@@ -59,11 +59,11 @@ const makeCardVariants = (C: ConsumerPalette): Record<'green' | 'blue' | 'amber'
   },
 });
 
-/** AC requests use the blue variant, chimney/hob & flame the amber one, every other category green. */
+/** AC requests use the blue variant, chimney/hob & gas stove the amber one, every other category green. */
 const resolveCardVariant = (iconName: string, C: ConsumerPalette): CardVariant => {
   const variants = makeCardVariants(C);
-  if (iconName === 'ss-ac') return variants.blue;
-  if (iconName === 'ss-chimney' || iconName === 'ss-flame') return variants.amber;
+  if (iconName === 'ac') return variants.blue;
+  if (iconName === 'chimney' || iconName === 'gas-stove') return variants.amber;
   return variants.green;
 };
 
@@ -260,7 +260,7 @@ const ConsumerRequestCard: React.FC<ConsumerRequestCardProps> = ({ request, onPr
   const requestTitle = (typeof request.title === 'string' && request.title.trim()) || categoryLabel;
   const locationName = request.locationName || t('userRequests.locationFallback');
   const timeLabel = timeAgo(request.createdAt);
-  const serviceIconName = resolveServiceIconName(categoryLabel);
+  const serviceIconName = getRequestServiceIcon(request);
   const variant = resolveCardVariant(serviceIconName, C);
   const responseCount = typeof request.responseCount === 'number' ? request.responseCount : 0;
   const interestLabel = responseCount === 1
@@ -330,7 +330,7 @@ const ConsumerRequestCard: React.FC<ConsumerRequestCardProps> = ({ request, onPr
             <Text style={styles.interestText} numberOfLines={1} ellipsizeMode="tail">
               {interestLabel}
             </Text>
-            <SvgIcon name="chevron" size={17} color={C.cardTitle} />
+            <SvgIcon name="chevron-right" size={17} color={C.cardTitle} />
           </LinearGradient>
         </TouchableOpacity>
       </View>

@@ -28,6 +28,7 @@ import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
 import { BrandWord } from '../components/BrandWord';
 import { HomeHeroIllustration } from '../assets/images';
 import SvgIcon from '../assets/icons';
+import { getServiceIcon } from '../utils/serviceIcon';
 
 /**
  * Service selection (Create tab) — implemented from the
@@ -39,7 +40,7 @@ import SvgIcon from '../assets/icons';
  * The service list is the shared catalog (same source as the
  * service-provider flow), and the service cards reuse the exact
  * SPSelectServicesScreen card spec: fixed three-per-row dimensions,
- * single-green ss-* icons without a circular background and the same
+ * single-green service icons without a circular background and the same
  * bordered white container. Typography stays on the app's standard scale
  * and labels wrap instead of truncating.
  */
@@ -67,52 +68,10 @@ const toSavedLocation = (loc: any): Location | null => {
   };
 };
 
-/* Icon + card tokens copied from SPSelectServicesScreen so both flows
+/* Card tokens mirror SPSelectServicesScreen so both flows
    render service cards identically (mapped to the shared base palette:
-   green→brand, cardBorder→cardBorder, serviceName→serviceName). */
-
-/* Real catalogue service ids → handoff SVG icons (SPSelectServicesScreen map). */
-const SERVICE_ICON_MAP: Record<string, string> = {
-  ac_service_repair: 'ss-ac',
-  chimney_hob: 'ss-chimney',
-  gas_stove_hob: 'ss-flame',
-  geyser_service: 'ss-geyser',
-  inverter_ups: 'ss-battery',
-  microwave_oven: 'ss-microwave',
-  refrigerator_service: 'ss-fridge',
-  ro_water_purifier: 'ss-water',
-  tv_home_entertainment: 'ss-tv',
-  makeup_artist: 'ss-brush',
-  massage_spa: 'ss-spa',
-  mehendi_artist: 'ss-flower',
-  salon_beautician_at_home: 'ss-scissors',
-  home_cleaning: 'ss-cleaning',
-  specialized_cleaning: 'ss-cleaning',
-  floor_surface_cleaning: 'ss-cleaning',
-  pest_control: 'ss-cleaning',
-  water_tank_cleaning: 'ss-cleaning',
-};
-
-const getServiceIcon = (service: Service): string | null => {
-  const mapped = SERVICE_ICON_MAP[service.id];
-  if (mapped) return mapped;
-  const name = (service.name || '').toLowerCase();
-  if (name.includes('air condition') || /\bac\b/.test(name)) return 'ss-ac';
-  if (name.includes('chimney') || name.includes('hob')) return 'ss-chimney';
-  if (name.includes('gas') || name.includes('stove') || name.includes('flame')) return 'ss-flame';
-  if (name.includes('geyser')) return 'ss-geyser';
-  if (name.includes('inverter') || name.includes('ups')) return 'ss-battery';
-  if (name.includes('microwave') || name.includes('oven')) return 'ss-microwave';
-  if (name.includes('refrigerator') || name.includes('fridge')) return 'ss-fridge';
-  if (name.includes('purifier') || name.includes('water')) return 'ss-water';
-  if (name.includes('tv') || name.includes('television') || name.includes('entertainment')) return 'ss-tv';
-  if (name.includes('makeup')) return 'ss-brush';
-  if (name.includes('massage') || name.includes('spa')) return 'ss-spa';
-  if (name.includes('mehendi')) return 'ss-flower';
-  if (name.includes('salon') || name.includes('beautician') || name.includes('scissor')) return 'ss-scissors';
-  if (name.includes('clean')) return 'ss-cleaning';
-  return null;
-};
+   green→brand, cardBorder→cardBorder, serviceName→serviceName). Service
+   icon resolution is shared via utils/serviceIcon.ts. */
 
 /* Category chip icons — mirrors the category mapping used by the
    service-provider flow (SPSelectServicesScreen). */
@@ -121,7 +80,7 @@ const CATEGORY_ICON_RULES: Array<[RegExp, string]> = [
   [/clean|pest/i, 'cleaning'],
   [/home|maid|cook|baby|servant|garden/i, 'home'],
   [/vehicle|car\b|driver/i, 'car'],
-  [/beauty|salon|spa|personal/i, 'ss-scissors'],
+  [/beauty|salon|spa|personal/i, 'scissors'],
 ];
 
 const categoryIcon = (category: string): string => {
@@ -224,9 +183,21 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
     })();
   }, [userId]);
 
+  /* Recent entries persist a snapshot from press time — an old snapshot can
+     predate the catalogue's icon artwork (or any other field). Recency comes
+     from the cache, but rendered data always comes from the live catalogue
+     so icons, names and tags stay in sync with the backend; services that
+     were removed from the catalogue keep their cached snapshot. */
+  const displayedRecentServices = useMemo(() => {
+    const catalogue = services ?? [];
+    if (recentServices.length === 0 || catalogue.length === 0) return recentServices;
+    const byId = new Map(catalogue.map((service) => [service.id, service] as const));
+    return recentServices.map((recent) => byId.get(recent.id) ?? recent);
+  }, [recentServices, services]);
+
   const updateRecentServices = async (service: Service) => {
     try {
-      const updatedRecent = [service, ...recentServices.filter((s) => s.id !== service.id)].slice(0, MAX_RECENT_SERVICES);
+      const updatedRecent = [service, ...displayedRecentServices.filter((s) => s.id !== service.id)].slice(0, MAX_RECENT_SERVICES);
       setRecentServices(updatedRecent);
       if (userId) await writeOfflineCache(RECENT_SERVICES_KEY(userId), updatedRecent);
     } catch {
@@ -331,11 +302,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
           {svgIcon ? (
             <SvgIcon name={svgIcon as any} size={34} color={C.brand} />
           ) : (
-            <Ionicons
-              name={(service.icon && (Ionicons as any).glyphMap[service.icon] ? service.icon : 'construct') as any}
-              size={32}
-              color={C.brand}
-            />
+            <Ionicons name="construct" size={32} color={C.brand} />
           )}
         </View>
         <Text style={styles.serviceLabel}>{service.name}</Text>
@@ -458,7 +425,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
         )}
 
         {/* Recently Used */}
-        {hasData && query.trim() === '' && recentServices.length > 0 && (
+        {hasData && query.trim() === '' && displayedRecentServices.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('createRequest.selectService.recentlyUsed')}</Text>
             <ScrollView
@@ -466,7 +433,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.recentRow}
             >
-              {recentServices.map((svc) => renderServiceCard(svc, true))}
+              {displayedRecentServices.map((svc) => renderServiceCard(svc, true))}
             </ScrollView>
           </View>
         )}

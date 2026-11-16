@@ -17,6 +17,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SvgXml } from 'react-native-svg';
+import ActionButton from '../components/ActionButton';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { WebView } from 'react-native-webview';
 
@@ -196,7 +197,7 @@ const MobileInputScreen: React.FC = () => {
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
-          <SvgIcon name="sa-back" size={22} color={C.dark} />
+          <SvgIcon name="arrow-left" size={22} color={C.dark} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.language}
@@ -204,7 +205,7 @@ const MobileInputScreen: React.FC = () => {
           onPress={openLanguagePicker}
           accessibilityRole="button"
           accessibilityLabel={t('mobile.header')}>
-          <SvgIcon name="mf-globe" size={18} color={C.dark} />
+          <SvgIcon name="globe" size={18} color={C.dark} />
           <Text style={styles.languageText}>{getLanguageDisplay(language || 'en')}</Text>
           <SvgIcon name="chevron-down" size={12} color={C.grey} />
         </TouchableOpacity>
@@ -234,7 +235,7 @@ const MobileInputScreen: React.FC = () => {
         {/* Field label */}
         <View style={styles.fieldLabel}>
           <View style={styles.fieldIconBox}>
-            <SvgIcon name="mf-phone" size={21} color={C.brandDeep} />
+            <SvgIcon name="phone" size={21} color={C.brandDeep} />
           </View>
           <Text style={styles.fieldLabelText}>{t('mobile.label')}</Text>
         </View>
@@ -265,27 +266,20 @@ const MobileInputScreen: React.FC = () => {
         <Text style={styles.helper}>{errorMessage}</Text>
 
         {/* Send OTP */}
-        <TouchableOpacity
+        <ActionButton
+          fullWidth
           activeOpacity={0.9}
+          gradientColors={[C.brand2, C.secondary]}
+          buttonTitle={t('mobile.sendOtp')}
+          buttonTitleColor={C.onPrimary}
           onPress={handleSendOtp}
+          loading={loading}
           disabled={loading}
-          accessibilityRole="button"
-          accessibilityLabel={t('mobile.sendOtp')}>
-          <LinearGradient
-            colors={[C.brand2, C.secondary]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.send, loading && styles.sendDisabled]}>
-            {loading ? (
-              <ActivityIndicator color={C.onPrimary} />
-            ) : (
-              <>
-                <Text style={styles.sendText}>{t('mobile.sendOtp')}</Text>
-                <SvgIcon name="ss-arrow-right" size={21} color={C.onPrimary} />
-              </>
-            )}
-          </LinearGradient>
-        </TouchableOpacity>
+          disabledStyle={styles.sendDisabled}
+          trailing={<SvgIcon name="arrow-right" size={21} color={C.onPrimary} />}
+          style={styles.send}
+          textStyle={styles.sendText}
+        />
 
         {/* Terms */}
         <Text style={styles.terms}>
@@ -303,7 +297,7 @@ const MobileInputScreen: React.FC = () => {
           style={styles.socialProof}>
           <View pointerEvents="none" style={styles.socialWave} />
           <View style={styles.socialIcon}>
-            <SvgIcon name="mf-users" size={26} color={C.brandDeep} />
+            <SvgIcon name="people" size={26} color={C.brandDeep} />
           </View>
           <View style={styles.socialCopy}>
             <Text style={styles.socialTitle}>{t('mobile.joinTitle')}</Text>

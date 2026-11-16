@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Animated, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Animated,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { spacing, radius } from '../theme';
 import type { BasePalette } from '../theme/palette';
@@ -16,8 +27,32 @@ interface BottomCTAProps {
   showArrow?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
   buttonStyle?: StyleProp<ViewStyle>;
+  /** Solid fill override; defaults to the theme primary. Ignored when `gradientColors` is set. */
+  backgroundColor?: string;
+  /** Horizontal brand gradient rendered instead of a solid fill. */
+  gradientColors?: readonly [string, string, ...string[]];
+  /** Icon rendered before the label (already tinted by the caller). */
+  leadingIcon?: React.ReactNode;
+  /** Icon rendered after the label (replaces `showArrow` when provided). */
+  trailingIcon?: React.ReactNode;
+  /** Label style override on top of the default button text. */
+  textStyle?: StyleProp<TextStyle>;
+  /** Applied to the fill when `isDisabled` — e.g. a plain opacity dim. When
+   *  omitted, the solid fill falls back to the grey disabled background. */
+  disabledStyle?: StyleProp<ViewStyle>;
+  /** Drops the white footer chrome (bg/border/paddings) so screens that own
+   *  their own footer spacing can supply it via `containerStyle`. */
+  transparentFooter?: boolean;
+  /** Touch feedback (defaults 0.8). */
+  activeOpacity?: number;
 }
 
+/**
+ * Shared bottom call-to-action. One component owns the touchable, the
+ * loading/disabled behaviour and the safe-area footer chrome; screens pass
+ * their design parameters (solid or gradient fill, leading/trailing icons,
+ * geometry overrides) instead of re-implementing the button inline.
+ */
 const BottomCTA: React.FC<BottomCTAProps> = ({
   isSticky = true,
   noteText,
@@ -28,6 +63,14 @@ const BottomCTA: React.FC<BottomCTAProps> = ({
   showArrow = false,
   containerStyle,
   buttonStyle,
+  backgroundColor,
+  gradientColors,
+  leadingIcon,
+  trailingIcon,
+  textStyle,
+  disabledStyle,
+  transparentFooter = false,
+  activeOpacity = 0.8,
 }) => {
   const { base: C } = useTheme();
   const styles = useMemo(() => makeStyles(C), [C]);
@@ -60,32 +103,69 @@ const BottomCTA: React.FC<BottomCTAProps> = ({
     outputRange: [0, 10],
   });
 
+  const containerStyles = [
+    styles.container,
+    isSticky && styles.sticky,
+    !transparentFooter && { paddingBottom: insets.bottom || spacing.lg },
+    transparentFooter && styles.transparent,
+    containerStyle,
+  ];
+
+  const content = isLoading ? (
+    <ActivityIndicator color={C.onPrimary} />
+  ) : (
+    <>
+      {leadingIcon}
+      <Text style={[styles.buttonText, textStyle]}>{buttonText}</Text>
+      {trailingIcon ?? (showArrow ? (
+        <Animated.View style={{ transform: [{ translateX: arrowTranslate }] }}>
+          <Ionicons name="arrow-forward" size={16} color={C.onPrimary} style={{ marginLeft: 8 }} />
+        </Animated.View>
+      ) : null)}
+    </>
+  );
+
+  if (gradientColors) {
+    return (
+      <View style={containerStyles}>
+        {noteText ? <Text style={styles.noteText}>{noteText}</Text> : null}
+        <TouchableOpacity
+          disabled={isDisabled || isLoading}
+          onPress={onPress}
+          activeOpacity={activeOpacity}
+        >
+          <LinearGradient
+            colors={gradientColors}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={[styles.gradientButton, buttonStyle, isDisabled && disabledStyle]}
+          >
+            {content}
+          </LinearGradient>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
-    <View style={[styles.container, isSticky && styles.sticky, { paddingBottom: insets.bottom || spacing.lg }, containerStyle]}>
+    <View style={containerStyles}>
       {noteText ? <Text style={styles.noteText}>{noteText}</Text> : null}
       <TouchableOpacity
         disabled={isDisabled || isLoading}
         onPress={onPress}
         style={[
           styles.button,
-          {backgroundColor: isDisabled ? C.greyBorder : C.primary,
-            opacity: isLoading ? 0.65 : 1,},
+          {
+            backgroundColor:
+              isDisabled && !disabledStyle ? C.greyBorder : backgroundColor ?? C.primary,
+            opacity: isLoading ? 0.65 : 1,
+          },
           buttonStyle,
+          isDisabled && disabledStyle,
         ]}
-        activeOpacity={0.8}
+        activeOpacity={activeOpacity}
       >
-        {isLoading ? (
-          <ActivityIndicator color={C.onPrimary} />
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={styles.buttonText}>{buttonText}</Text>
-            {showArrow && (
-              <Animated.View style={{ transform: [{ translateX: arrowTranslate }] }}>
-                <Ionicons name="arrow-forward" size={16} color={C.onPrimary} style={{ marginLeft: 8 }} />
-              </Animated.View>
-            )}
-          </View>
-        )}
+        {content}
       </TouchableOpacity>
     </View>
   );
@@ -105,6 +185,13 @@ const makeStyles = (C: BasePalette) => StyleSheet.create({
     right: 0,
     bottom: 0,
   },
+  transparent: {
+    backgroundColor: 'transparent',
+    borderTopWidth: 0,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    marginBottom: 0,
+  },
   noteText: {
     marginBottom: spacing.md,
     textAlign: 'center',
@@ -114,6 +201,15 @@ const makeStyles = (C: BasePalette) => StyleSheet.create({
   button: {
     height: 48,
     borderRadius: radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  /** Row fill for the gradient variant — children flow [leading] [label] [trailing]. */
+  gradientButton: {
+    height: 48,
+    borderRadius: radius.md,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },

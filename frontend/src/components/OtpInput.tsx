@@ -1,14 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, TextInput, TouchableOpacity, View, type TextInputInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { sendOtp } from '../api';
 import { useI18n } from '../i18n';
 import { useToast } from '../contexts/ToastContext';
-import { colors, radius, spacing } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
+import type { BasePalette } from '../theme/palette';
+import { radius, spacing } from '../theme';
 
 /** Default code length. Aadhaar OTP is 6 digits, so callers can override. */
-const OTP_LENGTH = 4;
+export const OTP_LENGTH = 4;
 /** Seconds the resend link stays disabled after an OTP is sent. */
 const RESEND_SECONDS = 30;
 /** How long the "auto-reading SMS" hint stays visible. */
@@ -63,6 +65,8 @@ const OtpInput: React.FC<OtpInputProps> = ({
 }) => {
   const { t } = useI18n(language);
   const { showToast } = useToast();
+  const { base: C } = useTheme();
+  const styles = useMemo(() => makeStyles(C), [C]);
   const [otp, setOtp] = useState('');
   const [focused, setFocused] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
@@ -184,7 +188,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
       {/* Auto-read indicator */}
       {showAutoRead && (
         <View style={styles.autoReadRow}>
-          <Ionicons name="phone-portrait-outline" size={14} color={colors.primary} style={styles.autoReadIcon} />
+          <Ionicons name="phone-portrait-outline" size={14} color={C.primary} style={styles.autoReadIcon} />
           <Text style={styles.autoReadText}>{t('otp.autoRead')}</Text>
         </View>
       )}
@@ -206,7 +210,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = (C: BasePalette) => StyleSheet.create({
   otpField: {
     alignSelf: 'center',
     width: '100%',
@@ -220,9 +224,9 @@ const styles = StyleSheet.create({
     maxWidth: FIELD_WIDTH,
     height: FIELD_HEIGHT,
     justifyContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: C.white,
     borderWidth: 1.5,
-    borderColor: colors.greyBorder,
+    borderColor: C.greyBorder,
     borderRadius: radius.md,
   },
   /**
@@ -258,14 +262,14 @@ const styles = StyleSheet.create({
   otpDigit: {
     fontSize: 28,
     fontWeight: '800',
-    color: colors.dark,
+    color: C.dark,
     textAlign: 'center',
     includeFontPadding: false,
   },
   otpBullet: {
     fontSize: 20,
     fontWeight: '700',
-    color: colors.greyMuted,
+    color: C.greyMuted,
     textAlign: 'center',
     includeFontPadding: false,
   },
@@ -275,7 +279,7 @@ const styles = StyleSheet.create({
     height: 24,
     width: 2,
     borderRadius: 1,
-    backgroundColor: colors.dark,
+    backgroundColor: C.dark,
   },
   autoReadRow: {
     flexDirection: 'row',
@@ -288,7 +292,7 @@ const styles = StyleSheet.create({
   },
   autoReadText: {
     fontSize: 13,
-    color: colors.primary,
+    color: C.primary,
     fontWeight: '500',
   },
   resendBlock: {
@@ -300,16 +304,16 @@ const styles = StyleSheet.create({
   },
   resendHint: {
     fontSize: 13,
-    color: colors.grey,
+    color: C.grey,
   },
   resendTimer: {
     fontWeight: '600',
-    color: colors.dark,
+    color: C.dark,
   },
   resendLink: {
     marginLeft: spacing.xs,
     fontSize: 14,
-    color: colors.primary,
+    color: C.primary,
     fontWeight: '600',
   },
   resendLinkDisabled: {

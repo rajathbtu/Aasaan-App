@@ -12,7 +12,7 @@ import { profileFonts as F } from '../theme/profile';
 import { useTheme } from '../contexts/ThemeContext';
 import type { ProfilePalette } from '../theme/palette';
 
-export type ProfileRowTrailing = 'chevron' | 'lock' | 'none';
+export type ProfileRowTrailing = 'chevron-right' | 'lock' | 'none';
 
 type ProfileInfoRowProps = {
   /** Leading vector icon shown inside a soft green tile. */
@@ -66,7 +66,7 @@ const ProfileInfoRow: React.FC<ProfileInfoRowProps> = ({
   const styles = useMemo(() => makeStyles(C), [C]);
   const resolvedIconColor = iconColor ?? C.primaryDark;
   const trailingContent = trailingNode ?? (
-    trailing === 'chevron'
+    trailing === 'chevron-right'
       ? <ProfileIcon name="chevron-right" size={18} color={C.trail} />
       : trailing === 'lock'
         ? <ProfileIcon name="lock" size={18} color={C.trail} />

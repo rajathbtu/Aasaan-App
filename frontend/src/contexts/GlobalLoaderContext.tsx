@@ -6,7 +6,8 @@ import React, {
   useMemo,
   useRef,
   useState,
-} from 'react';import {
+} from 'react';
+import {
   AccessibilityInfo,
   Animated,
   Easing,
@@ -18,7 +19,7 @@ import React, {
 } from 'react-native';
 import AnimatedServiceIconLoader from '../components/AnimatedServiceIconLoader';
 import { BrandWord } from '../components/BrandWord';
-import { hexWithAlpha } from '../components/ServiceIcon';
+import { hexWithAlpha } from '../utils/color';
 import { spacing } from '../theme';
 import { basePalettes } from '../theme/palette';
 import { useTheme } from './ThemeContext';

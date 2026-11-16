@@ -452,9 +452,9 @@ const makeStyles = (C: BasePalette) => StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: C.proGlass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: C.proGlassBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
@@ -469,7 +469,7 @@ const makeStyles = (C: BasePalette) => StyleSheet.create({
   heroSubtitle: {
     fontSize: 13,
     lineHeight: 18,
-    color: 'rgba(255,255,255,0.88)',
+    color: C.onPrimarySoft,
     textAlign: 'center',
   },
   currentPlanCard: {

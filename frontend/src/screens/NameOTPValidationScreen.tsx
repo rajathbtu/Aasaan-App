@@ -9,19 +9,18 @@ import {
   ScrollView,
   Image,
   Linking,
-  ActivityIndicator,
   Platform,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SvgXml } from 'react-native-svg';
 
 import { registerUser } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import BlockingLoader from '../components/BlockingLoader';
-import OtpInput from '../components/OtpInput';
+import ActionButton from '../components/ActionButton';
+import OtpInput, { OTP_LENGTH } from '../components/OtpInput';
 import SvgIcon from '../assets/icons';
 import { IndiaFlag } from '../assets/images';
 import nameVerificationIllustration from '../../assets/name-verification-illustration.png';
@@ -68,8 +67,8 @@ const NameOTPValidationScreen: React.FC = () => {
   const headingBase = lang === 'en' && headingSpaceIdx > 0 ? heading.slice(0, headingSpaceIdx + 1) : heading;
   const headingAccent = lang === 'en' && headingSpaceIdx > 0 ? heading.slice(headingSpaceIdx + 1) : '';
 
-  /** CTA stays disabled until the name is plausible and all 4 digits exist. */
-  const canContinue = name.trim().length >= 2 && otp.length === 4 && !loading;
+  /** CTA stays disabled until the name is plausible and all OTP digits exist. */
+  const canContinue = name.trim().length >= 2 && otp.length === OTP_LENGTH && !loading;
 
   const handleContinue = async () => {
     const nameRegex = /^[\p{L}\s]+$/u; // Allow only letters and spaces
@@ -84,7 +83,7 @@ const NameOTPValidationScreen: React.FC = () => {
       return;
     }
 
-    if (otp.length < 4) {
+    if (otp.length < OTP_LENGTH) {
       Alert.alert(t('common.invalidOtp'), t('common.invalidOtpDesc'));
       return;
     }
@@ -134,7 +133,7 @@ const NameOTPValidationScreen: React.FC = () => {
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
-          <SvgIcon name="nv-back" size={23} color={C.dark} />
+          <SvgIcon name="arrow-left" size={23} color={C.dark} />
         </TouchableOpacity>
       </View>
 
@@ -162,7 +161,7 @@ const NameOTPValidationScreen: React.FC = () => {
         <View style={styles.fieldGroup}>
           <View style={styles.labelRow}>
             <View style={styles.iconTile}>
-              <SvgIcon name="nv-user" size={16} color={C.brand} />
+              <SvgIcon name="user" size={16} color={C.brand} />
             </View>
             <Text style={[styles.label, { fontFamily: F.bold }]}>{t('nameReg.fullName')}</Text>
           </View>
@@ -190,7 +189,7 @@ const NameOTPValidationScreen: React.FC = () => {
         <View style={styles.fieldGroup}>
           <View style={styles.labelRow}>
             <View style={styles.iconTile}>
-              <SvgIcon name="nv-phone" size={16} color={C.brand} />
+              <SvgIcon name="phone" size={16} color={C.brand} />
             </View>
             <Text style={[styles.label, { fontFamily: F.bold }]}>{t('nameReg.mobileNumber')}</Text>
           </View>
@@ -207,7 +206,7 @@ const NameOTPValidationScreen: React.FC = () => {
               onPress={() => navigation.goBack()}
               accessibilityRole="button"
               accessibilityLabel={`${t('common.change')} ${t('nameReg.mobileNumber')}`}>
-              <SvgIcon name="sa-edit" size={14} color={C.brand} />
+              <SvgIcon name="edit" size={14} color={C.brand} />
               <Text style={[styles.changeText, { fontFamily: F.bold }]}>{t('common.change')}</Text>
             </TouchableOpacity>
           </View>
@@ -217,7 +216,7 @@ const NameOTPValidationScreen: React.FC = () => {
         <View style={styles.fieldGroup}>
           <View style={styles.labelRow}>
             <View style={styles.iconTile}>
-              <SvgIcon name="nv-shield-check" size={16} color={C.brand} />
+              <SvgIcon name="shield" size={16} color={C.brand} />
             </View>
             <Text style={[styles.label, { fontFamily: F.bold }]}>{t('nameReg.verificationCode')}</Text>
           </View>
@@ -240,34 +239,25 @@ const NameOTPValidationScreen: React.FC = () => {
         </View>
 
         {/* Verify & Continue */}
-        <TouchableOpacity
+        <ActionButton
           activeOpacity={0.9}
+          gradientColors={[C.brand, C.brandBright]}
+          buttonTitle={t('nameReg.verifyAndContinue')}
+          buttonTitleColor={C.onPrimary}
           onPress={handleContinue}
+          loading={loading}
           disabled={!canContinue}
-          style={styles.ctaWrap}
-          accessibilityRole="button"
-          accessibilityLabel={t('nameReg.verifyAndContinue')}
-          accessibilityState={{ disabled: !canContinue, busy: loading }}>
-          <LinearGradient
-            colors={[C.brand, C.brandBright]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.cta, !canContinue && styles.ctaDisabled]}>
-            {loading ? (
-              <ActivityIndicator color={C.onPrimary} />
-            ) : (
-              <>
-                <SvgIcon name="nv-shield-check" size={18} color={C.onPrimary} />
-                <Text style={[styles.ctaText, { fontFamily: F.bold }]}>{t('nameReg.verifyAndContinue')}</Text>
-                <SvgIcon name="ss-arrow-right" size={16} color={C.onPrimary} />
-              </>
-            )}
-          </LinearGradient>
-        </TouchableOpacity>
+          leading={<SvgIcon name="shield" size={18} color={C.onPrimary} />}
+          trailing={<SvgIcon name="arrow-right" size={16} color={C.onPrimary} />}
+          touchableStyle={styles.ctaWrap}
+          style={styles.cta}
+          textStyle={[styles.ctaText, { fontFamily: F.bold }]}
+          disabledStyle={styles.ctaDisabled}
+        />
 
         {/* Support contact line (opens the device email composer) */}
         <View style={styles.support}>
-          <SvgIcon name="nv-headset" size={13} color={C.grey} />
+          <SvgIcon name="headset" size={13} color={C.grey} />
           <Text style={[styles.supportText, { fontFamily: F.regular }]}>
             {t('common.helpLine')}{' '}
             <Text style={[styles.supportLink, { fontFamily: F.bold }]} onPress={openSupport}>
@@ -278,7 +268,7 @@ const NameOTPValidationScreen: React.FC = () => {
 
         {/* Secure-data reassurance strip */}
         <View style={styles.secure}>
-          <SvgIcon name="nv-shield-lock" size={16} color={C.brand} />
+          <SvgIcon name="shield-lock" size={16} color={C.brand} />
           <Text style={[styles.secureText, { fontFamily: F.regular }]}>{t('nameReg.help')}</Text>
         </View>
       </ScrollView>

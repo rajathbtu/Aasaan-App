@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SvgXml } from 'react-native-svg';
+import ActionButton from '../components/ActionButton';
 import { boostWorkRequest } from '../api';
 import { createBoostPaymentOptions, verifyBoostPayment } from '../api/razorpay';
 import { RazorpayWebPaymentOptions, RazorpayWebResponse } from '../api/razorpayWeb';
@@ -16,7 +17,7 @@ import { consumerFonts, spacing } from '../theme';
 import type { ConsumerPalette } from '../theme/palette';
 import { useI18n } from '../i18n';
 import { buildTimeAgo } from '../utils/commonUtils';
-import { resolveServiceIconName } from '../utils/serviceIcon';
+import { isIconUrl, getRequestServiceIcon } from '../utils/serviceIcon';
 import SvgIcon from '../assets/icons';
 
 const MONEY_PRICE_INR = 100;
@@ -197,14 +198,14 @@ const BoostRequestScreen: React.FC = () => {
 
   const alreadyBoosted = !!request.boosted;
   const serviceName = request.serviceName || request.service || t('boostRequest.title');
-  /* Backend supplies serviceIcon as a Material icon NAME (e.g. "construct"),
-     not an image URL — only treat http(s)/data values as images, otherwise
-     the <Image> silently renders nothing. Mirrors WorkRequestDetailsScreen. */
+  /* serviceIcon may be an artwork URL; only treat http(s)/data values as
+     images, otherwise the <Image> silently renders nothing. Artwork comes
+     from the service's icon (services master) — see utils/serviceIcon. */
   const serviceIconUrl =
-    typeof request.serviceIcon === 'string' && /^(https?:|data:)/.test(request.serviceIcon)
+    isIconUrl(request.serviceIcon)
       ? request.serviceIcon
       : null;
-  const serviceIconName = resolveServiceIconName(serviceName);
+  const serviceIconName = getRequestServiceIcon(request);
   /* Benefit labels are two-word tags (e.g. "Top Placement") — stack the words
      so each one gets its own full line instead of truncating beside the icon. */
   const stackWords = (label: string) => label.split(/\s+/).join('\n');
@@ -217,7 +218,7 @@ const BoostRequestScreen: React.FC = () => {
       {/* Custom header: mint back circle + bold title */}
       <View style={styles.headerRow}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <SvgIcon name="back" size={20} color={C.ink} />
+          <SvgIcon name="arrow-left" size={20} color={C.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('boostRequest.title')}</Text>
         <View style={styles.headerSpacer} />
@@ -253,7 +254,7 @@ const BoostRequestScreen: React.FC = () => {
               </View>
               {/* Read-only saved request location — no edit affordance */}
               <View style={styles.locationPill}>
-                <SvgIcon name="location" size={14} color={C.primary} style={{ marginRight: 6 }} />
+                <SvgIcon name="pin" size={14} color={C.primary} style={{ marginRight: 6 }} />
                 <Text style={styles.locationText} numberOfLines={1} ellipsizeMode="tail">
                   {locationName}
                 </Text>
@@ -401,28 +402,23 @@ const BoostRequestScreen: React.FC = () => {
         </View>
 
         {/* Call to Action */}
-        <TouchableOpacity
+        <ActionButton
+          activeOpacity={0.85}
+          gradientColors={[C.ctaStart, C.ctaEnd]}
+          buttonTitle={alreadyBoosted
+            ? t('boostRequest.ctaAlreadyBoosted')
+            : selectedOption === 'credits'
+              ? t('boostRequest.ctaUseCredits')
+              : t('boostRequest.ctaPayBoost', { price: MONEY_PRICE_INR })}
+          buttonTitleColor={C.onPrimary}
           onPress={() => handleBoost(selectedOption === 'credits')}
           disabled={loading || (selectedOption === 'credits' && !hasEnoughCredits) || alreadyBoosted}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-        >
-          <LinearGradient
-            colors={[C.ctaStart, C.ctaEnd]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.ctaButton, (loading || alreadyBoosted || (selectedOption === 'credits' && !hasEnoughCredits)) && styles.ctaDisabled]}
-          >
-            <SvgIcon name="bolt" size={18} color={C.onPrimary} style={{ marginRight: 9 }} />
-            <Text style={styles.ctaTitle} numberOfLines={1} ellipsizeMode="tail">
-              {alreadyBoosted
-                ? t('boostRequest.ctaAlreadyBoosted')
-                : selectedOption === 'credits'
-                ? t('boostRequest.ctaUseCredits')
-                : t('boostRequest.ctaPayBoost', { price: MONEY_PRICE_INR })}
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
+          leading={<SvgIcon name="bolt" size={18} color={C.onPrimary} style={{ marginRight: 9 }} />}
+          style={styles.ctaButton}
+          textStyle={styles.ctaTitle}
+          titleNumberOfLines={1}
+          disabledStyle={styles.ctaDisabled}
+        />
       </ScrollView>
 
       {/* Razorpay WebView for payments */}

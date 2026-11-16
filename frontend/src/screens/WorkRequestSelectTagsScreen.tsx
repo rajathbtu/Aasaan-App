@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomCTA from '../components/BottomCTA';
 import { LinearGradient } from 'expo-linear-gradient';
 import { createWorkRequest } from '../api';
 import { useAuth } from '../contexts/AuthContext';
@@ -20,6 +21,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { consumerFonts } from '../theme';
 import type { BasePalette } from '../theme/palette';
 import { useI18n } from '../i18n';
+import { getSpeechLocale } from '../data/languages';
 import { offlineCacheKey, readOfflineCache } from '../utils/offlineCache';
 import type { Location } from '../components/LocationSearch';
 import ErrorBanner from '../components/ErrorBanner';
@@ -42,16 +44,6 @@ import SvgIcon from '../assets/icons';
 const REQUEST_TITLE_MAX_LENGTH = 80;
 /* The tag board slides sideways and shows up to 4 rows of chips. */
 const TAGS_ROW_COUNT = 4;
-
-/* Speech locale per app language (BCP-47 tags). */
-const SPEECH_LOCALES: Record<string, string> = {
-  en: 'en-IN',
-  hi: 'hi-IN',
-  gu: 'gu-IN',
-  mr: 'mr-IN',
-  ta: 'ta-IN',
-  kn: 'kn-IN',
-};
 
 /* Voice dictation needs the native expo-speech-recognition module, which
    only exists in dev-client / production builds. Resolve it defensively so
@@ -214,7 +206,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
       dictationBaseRef.current = requestTitle;
       setListening(true);
       ExpoSpeechRecognitionModule.start({
-        lang: SPEECH_LOCALES[lang] ?? 'en-IN',
+        lang: getSpeechLocale(lang),
         interimResults: true,
         continuous: true,
         addsPunctuation: true,
@@ -307,7 +299,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
               onPress={() => navigation.goBack()}
               activeOpacity={0.7}
               accessibilityLabel="Go back">
-              <SvgIcon name="back" size={20} color={C.serviceName} />
+              <SvgIcon name="arrow-left" size={20} color={C.serviceName} />
             </TouchableOpacity>
             <Text style={styles.serviceName}>{serviceName}</Text>
             <Text style={styles.subtitle}>Create a work request</Text>
@@ -454,35 +446,30 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel={t('common.change')}>
               <View style={styles.locationPin}>
-                <SvgIcon name="location" size={17} color={C.brand} />
+                <SvgIcon name="pin" size={17} color={C.brand} />
               </View>
               <View style={styles.locationCopy}>
                 <Text style={styles.locationCopyBold} numberOfLines={2}>{locName}</Text>
               </View>
-              <SvgIcon name="chevron" size={16} color={C.secureText} style={{ transform: [{ rotate: '90deg' }] }} />
+              <SvgIcon name="chevron-right" size={16} color={C.secureText} style={{ transform: [{ rotate: '90deg' }] }} />
             </TouchableOpacity>
           </View>
         </View>
 
       </ScrollView>
 
-      {/* Confirm CTA */}
-      <View style={[styles.footer, { marginBottom: 16 + insets.bottom }]}>
-        <TouchableOpacity
-          onPress={handleConfirm}
-          activeOpacity={0.8}
-          disabled={requestInProgress}
-          accessibilityLabel={t('createRequest.selectTags.confirmButton')}>
-          <LinearGradient
-            colors={[C.brand, C.brandDark]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.confirmButton, requestInProgress && styles.confirmButtonDisabled]}>
-            <SvgIcon name="send" size={18} color={C.onPrimary} />
-            <Text style={styles.confirmText}>{t('createRequest.selectTags.confirmButton')}</Text>
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
+      {/* Confirm CTA — shared BottomCTA with the gradient send variant */}
+      <BottomCTA
+        transparentFooter
+        buttonText={t('createRequest.selectTags.confirmButton')}
+        onPress={handleConfirm}
+        isDisabled={requestInProgress}
+        disabledStyle={styles.confirmButtonDisabled}
+        gradientColors={[C.brand, C.brandDark]}
+        leadingIcon={<SvgIcon name="send" size={18} color={C.onPrimary} />}
+        buttonStyle={styles.confirmButton}
+        containerStyle={[styles.footer, { marginBottom: 16 + insets.bottom }]}
+      />
 
       <ErrorBanner error={requestError} onRetry={handleConfirm} />
     </View>
@@ -797,9 +784,6 @@ const makeStyles = (C: BasePalette) =>
   confirmButton: {
     height: 56,
     borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: 10,
     shadowColor: '#07864F',
     shadowOffset: { width: 0, height: 5 },
@@ -809,11 +793,6 @@ const makeStyles = (C: BasePalette) =>
   },
   confirmButtonDisabled: {
     opacity: 0.6,
-  },
-  confirmText: {
-    color: C.onPrimary,
-    fontSize: 16,
-    fontFamily: consumerFonts.bold,
   },
 
   guardContainer: {

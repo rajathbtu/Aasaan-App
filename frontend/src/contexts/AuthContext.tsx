@@ -6,6 +6,10 @@ import { getProfile, updateProfile, registerPushToken, removePushToken } from '.
 import { getPushToken } from '../services/pushNotifications';
 import { AuthStackNavigationProp } from '../../App';
 
+/** AsyncStorage keys for the persisted session — keep the pair in lockstep. */
+const TOKEN_KEY = 'aasaanly_token';
+const USER_KEY = 'aasaanly_user';
+
 interface User {
   id: string;
   name: string;
@@ -81,8 +85,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     (async () => {
       try {
-        const storedToken = await authStorage.getItem('aasaanly_token');
-        const storedUser = await authStorage.getItem('aasaanly_user');
+        const storedToken = await authStorage.getItem(TOKEN_KEY);
+        const storedUser = await authStorage.getItem(USER_KEY);
         if (storedToken && storedUser) {
           setToken(storedToken);
           setUser(JSON.parse(storedUser));
@@ -108,8 +112,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authVersion.current += 1;
     setToken(tok);
     setUser(usr);
-    await authStorage.setItem('aasaanly_token', tok);
-    await authStorage.setItem('aasaanly_user', JSON.stringify(usr));
+    await authStorage.setItem(TOKEN_KEY, tok);
+    await authStorage.setItem(USER_KEY, JSON.stringify(usr));
 
     // Redirect to role selection page if role is null
     if (!usr.role && navigation) {
@@ -129,8 +133,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(null);
     setUser(null);
-    await authStorage.deleteItem('aasaanly_token');
-    await authStorage.deleteItem('aasaanly_user');
+    await authStorage.deleteItem(TOKEN_KEY);
+    await authStorage.deleteItem(USER_KEY);
   };
 
   const refreshUser = async () => {
@@ -142,7 +146,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updated = await getProfile(requestToken);
       if (requestVersion !== authVersion.current) return;
       setUser(updated);
-      await authStorage.setItem('aasaanly_user', JSON.stringify(updated));
+      await authStorage.setItem(USER_KEY, JSON.stringify(updated));
     } catch (err) {
       throw err;
     }
@@ -154,7 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let updated: any;
       updated = await updateProfile(token, updates as any);
       setUser(updated);
-      await authStorage.setItem('aasaanly_user', JSON.stringify(updated));
+      await authStorage.setItem(USER_KEY, JSON.stringify(updated));
     } catch (err) {
       throw err;
     }
@@ -165,7 +169,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // optimistic local update
     const next = { ...user, language: lang } as User;
     setUser(next);
-    await authStorage.setItem('aasaanly_user', JSON.stringify(next));
+    await authStorage.setItem(USER_KEY, JSON.stringify(next));
     // persist to backend when token is present
     if (token) {
       try {

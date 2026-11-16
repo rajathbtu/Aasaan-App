@@ -8,13 +8,13 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SvgXml } from 'react-native-svg';
 
 import { languages } from '../data/languages';
 import { useAuth } from '../contexts/AuthContext';
 import { translations, SupportedLocale } from '../i18n/translations';
 import BlockingLoader from '../components/BlockingLoader';
+import BottomCTA from '../components/BottomCTA';
 import Header from '../components/Header';
 import SvgIcon from '../assets/icons';
 import { useToast } from '../contexts/ToastContext';
@@ -154,7 +154,7 @@ const LanguageSelectionScreen: React.FC = () => {
                   </Text>
                 </View>
                 <View style={[styles.selection, selected && styles.selectionSelected]}>
-                  {selected ? <SvgIcon name="ls-check" size={16} color={C.onPrimary} /> : null}
+                  {selected ? <SvgIcon name="check-bold" size={16} color={C.onPrimary} /> : null}
                 </View>
               </TouchableOpacity>
             );
@@ -165,21 +165,17 @@ const LanguageSelectionScreen: React.FC = () => {
       {/* Sticky bottom CTA over the safe area */}
       <View pointerEvents="box-none" style={[styles.footerWrap, { paddingBottom: insets.bottom }]}>
         <View style={styles.footerBox}>
-          <TouchableOpacity
-            activeOpacity={0.9}
+          <BottomCTA
+            transparentFooter
+            buttonText={t.language.continue}
             onPress={handleContinue}
-            disabled={!selectedLanguage || saving}
-            accessibilityRole="button"
-            accessibilityLabel={t.language.continue}>
-            <LinearGradient
-              colors={[C.brandBright, C.brand]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.continueButton}>
-              <Text style={[styles.continueText, { fontFamily: F.bold }]}>{t.language.continue}</Text>
-              <SvgIcon name="ss-arrow-right" size={22} color={C.onPrimary} />
-            </LinearGradient>
-          </TouchableOpacity>
+            isDisabled={!selectedLanguage || saving}
+            activeOpacity={0.9}
+            gradientColors={[C.brandBright, C.brand]}
+            trailingIcon={<SvgIcon name="arrow-right" size={22} color={C.onPrimary} />}
+            buttonStyle={styles.continueButton}
+            textStyle={[styles.continueText, { fontFamily: F.bold }]}
+          />
         </View>
       </View>
 
