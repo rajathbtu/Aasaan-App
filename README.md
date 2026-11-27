@@ -173,7 +173,6 @@ aasaan-app/
 |-- render.yaml                    # Render blueprint (API + Postgres)
 |-- RAZORPAY_INTEGRATION.md        # Razorpay integration notes
 |-- RAZORPAY_SETUP.md              # Razorpay account setup guide
-`-- package.json                   # Root workspace (React Native CLI types)
 ```
 
 > **Note on `backend/src/models/`** — these are legacy in-memory TypeScript

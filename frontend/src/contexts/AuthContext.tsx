@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getProfile, updateProfile, registerPushToken, removePushToken } from '../api';
+import { getProfile, updateProfile, registerPushToken, removePushToken, onAuthExpired } from '../api';
 import { getPushToken } from '../services/pushNotifications';
 import { AuthStackNavigationProp } from '../../App';
 
@@ -76,6 +76,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const authVersion = useRef(0);
+
+  useEffect(() => {
+    if (!token) return;
+
+    return onAuthExpired(async (expiredToken) => {
+      if (expiredToken !== token) return;
+
+      authVersion.current += 1;
+      setToken(null);
+      setUser(null);
+      await Promise.allSettled([
+        authStorage.deleteItem('aasaan_token'),
+        authStorage.deleteItem('aasaan_user'),
+      ]);
+    });
+  }, [token]);
 
   // Attempt to load token/user from secure storage on mount
   useEffect(() => {

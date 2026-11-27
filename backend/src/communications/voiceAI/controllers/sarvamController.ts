@@ -2,8 +2,7 @@ import { Request, Response } from 'express';
 import sarvamService from '../services/sarvamService';
 import { sarvamCallSessionManager } from '../models/sarvamCallSessions';
 import { handleServiceProviderMissedCall } from '../../service';
-import { Prisma } from '@prisma/client';
-import prisma from '../../../utils/prisma';
+import prisma, { Prisma } from '../../../utils/prisma';
 
 // In-memory map to track outbound attempt_id -> called number
 // This is needed because outbound completion webhook doesn't include user_phone_number

@@ -1,11 +1,10 @@
 import axios, { AxiosError } from 'axios';
 import { Platform } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../config';
 
 // Create an Axios instance with a base URL.  The instance will be used
-// throughout the app to make HTTP requests.  Authorization headers are
-// injected automatically via the request interceptor below.
+// throughout the app to make HTTP requests. Authenticated helpers supply
+// their Authorization headers explicitly.
 export const api = axios.create({
   baseURL: BASE_URL,
 });
@@ -19,40 +18,30 @@ if (Platform.OS === 'web') {
   api.defaults.headers.common['ngrok-skip-browser-warning'] = 'true';
 }
 
-/* @todo: 
-* The request and response interceptors below look redundant because
-* the token is also passed explicitly to every API helper function. We should
-* consolidate to one approach.  
-*/
-/** Request interceptor: attach the stored JWT to every outgoing request. */
-api.interceptors.request.use(async (config) => {
-  try {
-    const token = await SecureStore.getItemAsync('aasaan_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  } catch {
-    // SecureStore may not be ready yet; proceed without token.
-  }
-  return config;
-});
+type AuthExpiredHandler = (token: string) => void | Promise<void>;
+const authExpiredHandlers = new Set<AuthExpiredHandler>();
 
-/** Response interceptor: on 401, clear the stored token so the app can
- *  redirect to the login screen on the next render. */
+export function onAuthExpired(handler: AuthExpiredHandler) {
+  authExpiredHandlers.add(handler);
+  return () => {
+    authExpiredHandlers.delete(handler);
+  };
+}
+
+/** Notify the active auth provider when an authenticated request is rejected. */
 api.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      try {
-        await SecureStore.deleteItemAsync('aasaan_token');
-      } catch {
-        // Ignore cleanup errors.
-      }
-      // Dispatch a custom event so React components can react (e.g. navigate
-      // to the login screen) without importing axios internals.
-      if (typeof window !== 'undefined' && window.dispatchEvent) {
-        window.dispatchEvent(new Event('auth-expired'));
-      }
+    const authorization = error.config?.headers?.get('Authorization');
+    const failedToken = typeof authorization === 'string'
+      ? /^Bearer\s+(.+)$/i.exec(authorization)?.[1] : undefined;
+
+    if (error.response?.status === 401 && failedToken) {
+      await Promise.allSettled(
+        Array.from(authExpiredHandlers, (handler) =>
+          Promise.resolve().then(() => handler(failedToken))
+        )
+      );
     }
     return Promise.reject(error);
   }

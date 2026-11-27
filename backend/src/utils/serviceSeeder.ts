@@ -89,20 +89,22 @@ const readDefaultServices = (): DefaultService[] => {
 export const defaultServices: DefaultService[] = readDefaultServices();
 
 export async function syncServices(): Promise<void> {
-  const pAny = prisma as any;
-
   const services = readDefaultServices();
   if (services.length === 0) {
     return;
   }
 
-  await pAny.$transaction(
-    services.map((service) =>
-      pAny.service.upsert({
-        where: { id: service.id },
-        create: service,
-        update: service,
-      }),
-    ),
-  );
+  const chunkSize = 10;
+  for (let index = 0; index < services.length; index += chunkSize) {
+    const chunk = services.slice(index, index + chunkSize);
+    await Promise.all(
+      chunk.map((service) =>
+        prisma.service.upsert({
+          where: { id: service.id },
+          create: service,
+          update: service,
+        }),
+      ),
+    );
+  }
 }
