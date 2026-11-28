@@ -18,6 +18,7 @@ import SafeBottomBanner from '../components/SafeBottomBanner';
 import UpgradeProBanner from '../components/UpgradeProBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import ProfileField from '../components/ProfileField';
+import ProfileRowsCardLayout from '../components/ProfileRowsCardLayout';
 import ActionButton from '../components/ActionButton';
 import SingleSelectRadioModal from '../components/SingleSelectRadioModal';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
@@ -96,6 +97,7 @@ const ProfileScreen: React.FC = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSavingName, setIsSavingName] = useState(false);
+  const [isSavingBio, setIsSavingBio] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isPhotoSourcePickerVisible, setIsPhotoSourcePickerVisible] = useState(false);
   const [activeSelector, setActiveSelector] = useState<ProfileSelector | null>(null);
@@ -143,52 +145,42 @@ const ProfileScreen: React.FC = () => {
     return a.name === b.name && a.lat === b.lat && a.lng === b.lng && a.placeId === b.placeId;
   };
 
-  const canSave = useMemo(() => {
-    const nameChanged = !user.aadhaarVerified && editing && name.trim() !== initialName.trim();
-    const roleChanged = pendingRole !== initialRole;
-    const servicesChanged = !deepEqualArray(pendingServices, initialServices);
-    const radiusChanged = pendingRadius !== initialRadius;
-    const locationChanged = !locationEqual(pendingLocation, initialLocation);
-    const workSinceYearChanged = pendingWorkSinceYear !== (initialWorkSinceYear ? String(initialWorkSinceYear) : '');
-    const birthYearChanged = !user.aadhaarVerified && pendingBirthYear !== (initialBirthYear ? String(initialBirthYear) : '');
-    const genderChanged = !user.aadhaarVerified && pendingGender !== (initialGender || '');
-    const bioChanged = pendingBio.trim() !== initialBio.trim();
-    return nameChanged || roleChanged || servicesChanged || radiusChanged || locationChanged || workSinceYearChanged || birthYearChanged || genderChanged || bioChanged;
-  }, [editing, name, pendingRole, pendingServices, pendingRadius, pendingLocation, pendingWorkSinceYear, pendingBirthYear, pendingGender, pendingBio, initialName, initialRole, initialServices, initialRadius, initialLocation, initialWorkSinceYear, initialBirthYear, initialGender, initialBio, user.aadhaarVerified]);
+  const canSaveName = useMemo(
+    () => !user.aadhaarVerified && editing && name.trim() !== initialName.trim(),
+    [editing, name, initialName, user.aadhaarVerified],
+  );
+  const canSaveBio = useMemo(
+    () => editingBio && pendingBio.trim() !== initialBio.trim(),
+    [editingBio, pendingBio, initialBio],
+  );
 
-  const onSave = async () => {
-    if (!canSave) return;
-    const updates: any = {};
-    if (!user.aadhaarVerified && editing && name.trim() !== initialName.trim()) updates.name = name.trim();
-    if (pendingRole !== initialRole) updates.role = pendingRole;
-    if (!deepEqualArray(pendingServices, initialServices)) updates.services = pendingServices;
-    if (pendingRadius !== initialRadius) updates.radius = pendingRadius;
-    if (pendingWorkSinceYear !== (initialWorkSinceYear ? String(initialWorkSinceYear) : '')) {
-      updates.workSinceYear = pendingWorkSinceYear.trim() ? Number(pendingWorkSinceYear) : null;
-    }
-    if (!user.aadhaarVerified && pendingBirthYear !== (initialBirthYear ? String(initialBirthYear) : '')) {
-      updates.birthYear = pendingBirthYear.trim() ? Number(pendingBirthYear) : null;
-    }
-    if (!user.aadhaarVerified && pendingGender !== (initialGender || '')) updates.gender = pendingGender || null;
-    if (pendingBio.trim() !== initialBio.trim()) updates.bio = pendingBio.trim() || null;
-    if (!locationEqual(pendingLocation, initialLocation)) updates.location = pendingLocation ? {
-      name: pendingLocation.name,
-      lat: pendingLocation.lat,
-      lng: pendingLocation.lng,
-      placeId: pendingLocation.place_id || pendingLocation.placeId,
-    } : null;
-
+  const onSaveName = async () => {
+    if (!canSaveName) return;
     setIsSavingName(true);
     try {
-      await updateUser(updates);
+      await updateUser({ name: name.trim() });
       setProfileError(null);
       setEditing(false);
-      setEditingBio(false);
       showToast(t('common.updatedDesc'));
     } catch (err: any) {
       setProfileError(err);
     } finally {
       setIsSavingName(false);
+    }
+  };
+
+  const onSaveBio = async () => {
+    if (!canSaveBio) return;
+    setIsSavingBio(true);
+    try {
+      await updateUser({ bio: pendingBio.trim() || null });
+      setProfileError(null);
+      setEditingBio(false);
+      showToast(t('common.updatedDesc'));
+    } catch (err: any) {
+      setProfileError(err);
+    } finally {
+      setIsSavingBio(false);
     }
   };
 
@@ -225,8 +217,23 @@ const ProfileScreen: React.FC = () => {
   const ratingCount = user.userRating?.count ?? 0;
 
   const selectOption = (value: string) => {
-    activeSelection?.onSelect(value);
+    if (!activeSelection) return;
+    activeSelection.onSelect(value);
     setActiveSelector(null);
+
+    setIsUpdating(true);
+    const updates: any = activeSelector === 'workSinceYear'
+      ? { workSinceYear: value ? Number(value) : null }
+      : activeSelector === 'birthYear'
+        ? { birthYear: value ? Number(value) : null }
+        : { gender: value || null };
+    void updateUser(updates)
+      .then(() => {
+        setProfileError(null);
+        showToast(t('common.updatedDesc'));
+      })
+      .catch((error) => setProfileError(error))
+      .finally(() => setIsUpdating(false));
   };
 
   const chooseProfilePhoto = async (source: 'camera' | 'library') => {
@@ -273,7 +280,7 @@ const ProfileScreen: React.FC = () => {
   const showPhotoSourceOptions = () => setIsPhotoSourcePickerVisible(true);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Header title={t('profile.header')} showBackButton={true} showNotification={false} />
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
         {/* Profile photo */}
@@ -342,177 +349,169 @@ const ProfileScreen: React.FC = () => {
           <Ionicons name="chevron-forward" size={17} color={colors.grey} />
         </TouchableOpacity>
 
-        <View style={styles.section}>
-          <View style={styles.ratingSummary}>
-            <Text style={styles.ratingSummaryTitle}>{t('profile.yourRating')}</Text>
-            <View style={styles.ratingValue}>
-              <Ionicons name="star" size={17} color={colors.secondary} />
-              <Text style={styles.ratingAverage}>
-                {ratingCount ? `${user.userRating?.average?.toFixed(1) ?? '0.0'} / 5` : '—'}
-              </Text>
-              <Text style={styles.ratingCount}>
-                {ratingCount ? t('profile.ratingCount', { count: ratingCount }) : t('profile.noRatingsYet')}
-              </Text>
-            </View>
-          </View>
-        </View>
+        <ProfileRowsCardLayout>
+          <ProfileField
+            title={t('profile.yourRating')}
+            titleIcon="star-outline"
+            fieldType="textfield"
+            value={ratingCount ? `${user.userRating?.average?.toFixed(1) ?? '0.0'} / 5` : t('profile.noRatingsYet')}
+            fieldEditIcon="pencil"
+            onPress={() => showToast(t('profile.noRatingsYet'))}/>
+        </ProfileRowsCardLayout>
 
-        {/* Full Name */}
-        <ProfileField
-          title={t('profile.yourName')}
-          titleIcon="person"
-          fieldType="textfield"
-          value={name}
-          editing={editing && !user.aadhaarVerified}
-          onChangeText={setName}
-          placeholder={t('profile.yourName')}
-          onPress={() => {
-            if (!user.aadhaarVerified) {
-              setEditing(true);
-              setEditingBio(false);
-            }
-            else showToast(t('profile.nameNotEditable'));
-          }}
-          fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
-          trailingContent={canSave ? (
-            <ActionButton
-              buttonTitle={t('common.saveChanges')}
-              buttonTitleColor={colors.white}
-              backgroundColor={colors.primary}
-              onPress={onSave}
-              loading={isSavingName}
-              style={styles.inlineSaveBtn}
-            />
-          ) : undefined}/>
+        <ProfileRowsCardLayout title={t('profile.personalInfo')}>
+          <ProfileField
+            title={t('profile.yourName')}
+            titleIcon="person-outline"
+            fieldType="textfield"
+            value={name}
+            editing={editing && !user.aadhaarVerified}
+            onChangeText={setName}
+            placeholder={t('profile.yourName')}
+            onPress={() => {
+              if (!user.aadhaarVerified) {
+                setEditing(true);
+                setEditingBio(false);
+              }
+              else showToast(t('profile.nameNotEditable'));
+            }}
+            fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
+            trailingContent={canSaveName ? (
+              <ActionButton
+                buttonTitle={t('common.saveChanges')}
+                buttonTitleColor={colors.white}
+                backgroundColor={colors.primary}
+                onPress={onSaveName}
+                loading={isSavingName}
+                style={styles.inlineSaveBtn}
+              />
+            ) : undefined}/>
 
-        {/* Mobile Number */}
-        <ProfileField
-          title={t('profile.mobileNumber')}
-          titleIcon="call"
-          fieldType="textfield"
-          value={user?.phoneNumber || user?.phone || ''}
-          fieldEditIcon="lock-closed"
-          onPress={() => showToast(t('profile.phoneNotEditable'))}/>
+          <ProfileField
+            title={t('profile.mobileNumber')}
+            titleIcon="call-outline"
+            fieldType="textfield"
+            value={user?.phoneNumber || user?.phone || ''}
+            fieldEditIcon="lock-closed"
+            onPress={() => showToast(t('profile.phoneNotEditable'))}/>
 
-        {/* Language */}
-        <ProfileField
-          title={t('profile.languageLabel')}
-          titleIcon="globe"
-          fieldType="textfield"
-          value={getLanguageDisplay(user?.language || lang || 'en')}
-          fieldEditIcon="pencil"
-          onPress={() =>
-            navigation.navigate('LanguageSelection', {
-              preferred: user?.language || lang,
-              mode: 'edit',
-            })} />
+          <ProfileField
+            title={t('profile.birthYear')}
+            titleIcon="calendar-outline"
+            fieldType="textfield"
+            value={pendingBirthYear || t('profile.birthYearPlaceholder')}
+            fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
+            containerStyle={styles.providerProfileField}
+            onPress={() => {
+              if (!user.aadhaarVerified) setActiveSelector('birthYear');
+              else showToast(t('profile.birthYearNotEditable'));
+            }}/>
 
-        {/* User Role */}
-        <ProfileField
-          title={t('roleSelect.title')}
-          titleIcon="people"
-          fieldType="textfield"
-          value={pendingRole === 'serviceProvider' ? t('roleSelect.spTitle') : t('roleSelect.endUserTitle')}
-          fieldEditIcon="pencil"
-          onPress={() => navigation.navigate('RoleSelect', { mode: 'edit' })} />
+          <ProfileField
+            title={t('profile.gender')}
+            titleIcon="male-female-outline"
+            fieldType="textfield"
+            value={pendingGender === 'male'
+              ? t('profile.genderMale')
+              : pendingGender === 'female'
+                ? t('profile.genderFemale')
+                : pendingGender === 'transgender'
+                  ? t('profile.genderTransgender')
+                  : t('profile.genderPlaceholder')}
+            fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
+            containerStyle={styles.providerProfileField}
+            onPress={() => {
+              if (!user.aadhaarVerified) setActiveSelector('gender');
+              else showToast(t('profile.genderNotEditable'));
+            }}/>
+
+          <ProfileField
+            title={t('profile.languageLabel')}
+            titleIcon="language-outline"
+            fieldType="textfield"
+            value={getLanguageDisplay(user?.language || lang || 'en')}
+            fieldEditIcon="pencil"
+            onPress={() =>
+              navigation.navigate('LanguageSelection', {
+                preferred: user?.language || lang,
+                mode: 'edit',
+              })} />
+
+          <ProfileField
+            title={t('roleSelect.title')}
+            titleIcon="people-outline"
+            fieldType="textfield"
+            value={pendingRole === 'serviceProvider' ? t('roleSelect.spTitle') : t('roleSelect.endUserTitle')}
+            fieldEditIcon="pencil"
+            onPress={() => navigation.navigate('RoleSelect', { mode: 'edit' })} />
+        </ProfileRowsCardLayout>
 
         {/* Service Provider Information */}
         {pendingRole === 'serviceProvider' && (
-          <View style={styles.section}>
-            <ProfileField
-              title={t('sp.selectServices.title')}
-              titleIcon="briefcase"
-              fieldType="custom"
-              fieldEditIcon="pencil"
-              containerStyle={styles.providerProfileField}
-              onPress={() =>
-                navigation.navigate('SPSelectServices', {
-                  mode: 'edit',
-                  initialSelected: pendingServices,
-                  onDone: async (sel: string[]) => {
-                    setPendingServices(sel);
-                    setIsUpdating(true);
-                    try {
-                      await updateUser({ services: sel });
-                      setProfileError(null);
-                      showToast(t('common.updatedDesc'));
-                    } catch (error) {
-                      setProfileError(error);
-                    } finally {
-                      setIsUpdating(false);
-                    }
-                  },
-                })
-              }>
-              <View style={styles.profileFieldContent}>
+          <>
+            <ProfileRowsCardLayout title={t('profile.servicesYouOffer')}>
+              <ProfileField
+                titleIcon="briefcase-outline"
+                fieldType="custom"
+                containerStyle={styles.providerProfileField}
+                onPress={() =>
+                  navigation.navigate('SPSelectServices', {
+                    mode: 'edit',
+                    initialSelected: pendingServices,
+                    onDone: async (sel: string[]) => {
+                      setPendingServices(sel);
+                      setIsUpdating(true);
+                      try {
+                        await updateUser({ services: sel });
+                        setProfileError(null);
+                        showToast(t('common.updatedDesc'));
+                      } catch (error) {
+                        setProfileError(error);
+                      } finally {
+                        setIsUpdating(false);
+                      }
+                    },
+                  })
+                }>
                 <View style={styles.servicesChipsRow}>
-                  {pendingServices.length > 0 ? (
-                    pendingServices.map((svc: string) => (
-                      <View key={svc} style={styles.serviceChipPrimary}>
-                        <Text style={styles.serviceChipTextWhite}>{serviceNameMap[svc] || svc}</Text>
-                      </View>
-                    ))
-                  ) : (
-                    <Text style={{ fontSize: 12, color: colors.grey }}>{t('profile.noServices')}</Text>
+                  {pendingServices.length > 0 ? pendingServices.map((svc: string) => (
+                    <View key={svc} style={styles.serviceChipPrimary}>
+                      <Text style={styles.serviceChipTextWhite}>{serviceNameMap[svc] || svc}</Text>
+                    </View>
+                  )) : (
+                    <Text style={styles.profileFieldValue}>{t('profile.noServices')}</Text>
                   )}
                 </View>
-              </View>
-            </ProfileField>
+              </ProfileField>
+            </ProfileRowsCardLayout>
 
-            <ProfileField
-              title={t('profile.serviceLocation')}
-              titleIcon="location"
-              fieldType="custom"
-              fieldEditIcon="pencil"
-              containerStyle={styles.providerProfileField}
-              onPress={() => navigation.navigate('LocationSelect', { mode: 'edit' })}>
-              <View style={styles.profileFieldContent}>
-                <Text style={styles.profileFieldValue} numberOfLines={2}>
-                  {pendingLocation?.name || pendingLocation?.description || t('profile.noLocation') || 'No location selected'}
-                </Text>
-                <Text style={[styles.fieldLabel, { marginTop: spacing.sm }]}>{t('profile.serviceRadius')}</Text>
-                <Text style={styles.profileFieldValue}>{pendingRadius} km</Text>
-              </View>
-            </ProfileField>
+            <ProfileRowsCardLayout title={t('profile.serviceArea')}>
+              <ProfileField
+                title={'Within ' + pendingRadius + ' km of'}
+                titleIcon="location-outline"
+                fieldType="custom"
+                containerStyle={styles.providerProfileField}
+                onPress={() => navigation.navigate('LocationSelect', { mode: 'edit' })}>
+                <View style={styles.serviceAreaContent}>
+                  <View style={styles.locationValue}>
+                    <Text style={styles.profileFieldValue} numberOfLines={2}>
+                      {pendingLocation?.name || pendingLocation?.description || t('profile.noLocation')}
+                    </Text>
+                  </View>
+                </View>
+              </ProfileField>
+            </ProfileRowsCardLayout>
 
+            <ProfileRowsCardLayout title={t('profile.experienceDetails')}>
             <ProfileField
               title={t('profile.workSinceYear')}
-              titleIcon="calendar"
+              titleIcon="calendar-outline"
               fieldType="textfield"
               value={pendingWorkSinceYear || t('profile.workSinceYearPlaceholder')}
               fieldEditIcon="pencil"
               containerStyle={styles.providerProfileField}
               onPress={() => setActiveSelector('workSinceYear')}/>
 
-            <ProfileField
-              title={t('profile.birthYear')}
-              titleIcon="calendar-outline"
-              fieldType="textfield"
-              value={pendingBirthYear || t('profile.birthYearPlaceholder')}
-              fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
-              containerStyle={styles.providerProfileField}
-              onPress={() => {
-                if (!user.aadhaarVerified) setActiveSelector('birthYear');
-                else showToast(t('profile.birthYearNotEditable'));
-              }}/>
-
-            <ProfileField
-              title={t('profile.gender')}
-              titleIcon="person-outline"
-              fieldType="textfield"
-              value={pendingGender === 'male'
-                ? t('profile.genderMale')
-                : pendingGender === 'female'
-                  ? t('profile.genderFemale')
-                  : pendingGender === 'transgender'
-                    ? t('profile.genderTransgender')
-                    : t('profile.genderPlaceholder')}
-              fieldEditIcon={user.aadhaarVerified ? 'lock-closed' : 'pencil'}
-              containerStyle={styles.providerProfileField}
-              onPress={() => {
-                if (!user.aadhaarVerified) setActiveSelector('gender');
-                else showToast(t('profile.genderNotEditable'));
-              }}/>
 
             <ProfileField
               title={t('profile.aboutMe')}
@@ -524,23 +523,39 @@ const ProfileScreen: React.FC = () => {
               onChangeText={setPendingBio}
               placeholder={t('profile.aboutMePlaceholder')}
               fieldEditIcon="pencil"
+              maxLines={10}
+              trailingContent={canSaveBio ? (
+                <ActionButton
+                  buttonTitle={t('common.saveChanges')}
+                  buttonTitleColor={colors.white}
+                  backgroundColor={colors.primary}
+                  onPress={onSaveBio}
+                  loading={isSavingBio}
+                  style={styles.inlineSaveBtn}/>
+              ) : undefined}
               containerStyle={styles.providerProfileField}/>
-
-          </View>
+            </ProfileRowsCardLayout>
+          </>
         )}
 
         {/* Additional Settings */}
-        <ProfileField
-          title={t('profile.additionalSettings')}
-          titleIcon="settings-outline"
-          fieldType="custom"
-          onPress={() => showToast('This feature is not supported for your device')}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Ionicons name="moon" size={16} color={colors.grey} style={{ marginRight: spacing.sm }} />
-              <Text style={styles.profileFieldValue}>{t('profile.darkMode')}</Text>
-            </View>
-            <Switch value={darkMode} onValueChange={setDarkMode} thumbColor={darkMode ? colors.primary : colors.white} trackColor={{ true: colors.primaryBorder, false: colors.greyLight }} />
-        </ProfileField>
+        <ProfileRowsCardLayout title={t('profile.additionalSettings')}>
+          <ProfileField
+            title={t('profile.darkMode')}
+            titleIcon="moon-outline"
+            fieldType="custom"
+            onPress={() => setDarkMode(value => !value)}
+            trailingContent={
+              <Switch
+                value={darkMode}
+                onValueChange={setDarkMode}
+                thumbColor={darkMode ? colors.primary : colors.white}
+                trackColor={{ true: colors.primaryBorder, false: colors.greyLight }}
+              />
+            }>
+              <Text style={styles.profileFieldValue}>Use a dark theme in the app</Text>
+          </ProfileField>
+        </ProfileRowsCardLayout>
 
         {/* Professional Plans Promotion */}
         {user.role === 'serviceProvider' && (
@@ -552,24 +567,32 @@ const ProfileScreen: React.FC = () => {
         )}
 
         {/* Account Actions */}
-        <View style={styles.section}>
-          <TouchableOpacity onPress={async () => {
+        <ProfileRowsCardLayout>
+          <ProfileField
+            title={t('profile.logout')}
+            titleIcon="log-out-outline"
+            fieldType="custom"
+            fieldEditIcon="pencil"
+            onPress={async () => {
               setIsUpdating(true);
               try {
                 await logout();
               } finally {
                 setIsUpdating(false);
               }
-            }}
-            disabled={isUpdating} style={styles.logoutRow}>
-            <Ionicons name="log-out" size={16} color={colors.error} style={{ marginRight: spacing.xs }} />
-            <Text style={styles.logoutText}>{t('profile.logout')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => showToast(t('profile.deactivateDesc'))} style={styles.logoutRow}>
-            <Ionicons name="alert-circle" size={16} color={colors.error} style={{ marginRight: spacing.xs }} />
-            <Text style={styles.logoutText}>{t('profile.deactivate')}</Text>
-          </TouchableOpacity>
-        </View>
+            }}>
+            {null}
+          </ProfileField>
+
+          <ProfileField
+            title={t('profile.deactivate')}
+            titleIcon="alert-circle-outline"
+            fieldType="custom"
+            fieldEditIcon="pencil"
+            onPress={() => showToast(t('profile.deactivateDesc'))}>
+            {null}
+          </ProfileField>
+        </ProfileRowsCardLayout>
 
         <Text style={styles.versionText}>Version 1.2.0</Text>
       </ScrollView>
@@ -669,41 +692,27 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
   },
   providerProfileField: {
-    paddingHorizontal: 0,
     marginTop: 0,
-    marginBottom: spacing.md,
+    marginBottom: 0,
   },
-  ratingSummary: {
-    backgroundColor: colors.greyLight,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md,
+  serviceAreaContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
-  ratingSummaryTitle: {
-    color: colors.dark,
-    fontSize: 15,
-    fontWeight: '700',
+  locationValue: {
+    flex: 1,
+    paddingRight: spacing.sm,
   },
-  ratingValue: {
+  radiusValue: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  ratingAverage: {
-    color: colors.dark,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  ratingCount: {
-    color: colors.grey,
-    fontSize: 12,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderLeftColor: colors.greyLight,
+    paddingLeft: spacing.md,
   },
   profileFieldContent: {
     flex: 1,
-    backgroundColor: colors.greyLight,
   },
   fieldLabel: {
     fontSize: 12,
@@ -722,13 +731,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    marginBottom: spacing.md,
   },
   serviceChipPrimary: {
     backgroundColor: colors.primaryLight,
-    padding: spacing.sm,
-    borderRadius: 10,
-    margin: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 6,
+    marginRight: spacing.xs,
+    marginBottom: spacing.xs,
   },
   serviceChipTextWhite: {
     color: colors.dark,
@@ -736,20 +746,10 @@ const styles = StyleSheet.create({
     fontSize: 14, 
   },
   profileFieldValue: {
-    color: colors.dark,
-    fontSize: 15,
+    color: colors.grey,
+    fontSize: 13,
     fontFamily: 'Inter',
     flexShrink: 1,
-  },
-  logoutRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-  },
-  logoutText: {
-    fontSize: 14,
-    color: colors.error,
-    fontFamily: 'Google Sans Flex-SemiBold',
   },
   versionText: {
     textAlign: 'center',

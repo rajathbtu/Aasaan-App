@@ -1,10 +1,10 @@
 import React, { ReactNode } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing } from '../theme';
+import { colors, spacing } from '../theme';
 
 type SharedProps = {
-  title: string;
+  title?: string;
   titleIcon: keyof typeof Ionicons.glyphMap;
   fieldEditIcon?: keyof typeof Ionicons.glyphMap;
   trailingContent?: ReactNode;
@@ -18,6 +18,7 @@ type TextfieldProps = SharedProps & {
   value: string;
   onChangeText?: (value: string) => void;
   placeholder?: string;
+  maxLines?: number;
 };
 
 type CustomProps = SharedProps & {
@@ -32,86 +33,94 @@ const ProfileField: React.FC<ProfileFieldProps> = (props) => {
     ? props.editing && props.onChangeText
       ? (
         <TextInput
-          style={[styles.value, styles.input]}
+          style={[styles.value, styles.input,
+            props.maxLines ? styles.multilineInput : null,
+            props.maxLines ? { maxHeight: props.maxLines * 18 } : null,
+          ]}
           value={props.value}
           autoFocus
           onChangeText={props.onChangeText}
           placeholder={props.placeholder}
           placeholderTextColor={colors.greyMuted}
+          multiline={Boolean(props.maxLines && props.maxLines > 1)}
+          numberOfLines={props.maxLines}
+          textAlignVertical={props.maxLines && props.maxLines > 1 ? 'top' : 'center'}
         />
       )
-      : <Text style={styles.value}>{props.value}</Text>
+      : (<Text style={styles.value} numberOfLines={props.maxLines || 2}>{props.value || props.placeholder || ''}</Text>
+      )
     : props.children;
 
-  const rowContent = (
-    <>
-      {fieldContent}
-      {props.trailingContent}
-      {props.fieldEditIcon && !props.editing && (
-        <Ionicons
-          name={props.fieldEditIcon === 'pencil' ? 'create-outline' : props.fieldEditIcon}
-          size={18}
-          color={colors.primary}
-        />
-      )}
-    </>
-  );
+  const trailingIcon = props.fieldEditIcon === 'pencil'
+    ? 'chevron-forward'
+    : props.fieldEditIcon;
 
   return (
-    <View style={[styles.section, props.containerStyle]}>
-      <View style={styles.header}>
-        <Ionicons name={props.titleIcon} style={styles.titleIcon} />
-        <Text style={styles.title}>{props.title}</Text>
+    <TouchableOpacity
+      onPress={props.onPress}
+      style={[styles.row, props.containerStyle]}
+      activeOpacity={0.7}>
+      <View style={styles.iconTile}>
+        <Ionicons name={props.titleIcon} size={20} color={colors.secondary} />
       </View>
-      <TouchableOpacity onPress={props.onPress} style={styles.row} activeOpacity={1}>
-        {rowContent}
-      </TouchableOpacity>
-    </View>
+
+      <View style={styles.content}>
+        {props.title ? <Text style={styles.title} numberOfLines={1}>{props.title}</Text> : null}
+        {fieldContent}
+      </View>
+
+      {props.trailingContent}
+      {trailingIcon && !props.editing && (
+        <Ionicons
+          name={trailingIcon}
+          size={trailingIcon === 'lock-closed' ? 16 : 18}
+          color={trailingIcon === 'lock-closed' ? colors.greyMuted : colors.grey}
+        />
+      )}
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  section: {
-    paddingHorizontal: spacing.lg,
-    marginTop: spacing.xl,
-    marginBottom: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  titleIcon: {
-    marginRight: spacing.sm,
-    color: colors.greyMuted,
-    fontSize: 16,
-  },
-  title: {
-    fontSize: 15,
-    fontFamily: 'Google Sans Flex-SemiBold',
-    // fontWeight: '600',
-    color: colors.dark,
-  },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.greyLight,
-    borderRadius: radius.md,
+    alignItems: 'flex-start',
+    minHeight: 72,
+    backgroundColor: colors.white,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+  },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+    marginRight: spacing.md,
+  },
+  content: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 14,
+    fontFamily: 'Google Sans Flex-SemiBold',
+    color: colors.dark,
   },
   value: {
-    color: colors.dark,
-    fontSize: 15,
+    color: colors.grey,
+    fontSize: 13,
     fontFamily: 'Inter',
-    flex: 1,
-    marginRight: spacing.sm,
+    marginTop: 2,
   },
   input: {
     paddingVertical: 0,
-    minHeight: 20,
+    minHeight: 18,
+  },
+  multilineInput: {
+    minHeight: 54,
   },
 });
 
