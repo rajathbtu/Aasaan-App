@@ -72,18 +72,21 @@ const RoleSelectScreen: React.FC = () => {
         onPress={() => setSelectedRole(role)}
         activeOpacity={0.9}
         style={[ styles.card, { borderColor: selected ? border : colors.greyLight,
-            backgroundColor: selected ? colors.primaryLight : colors.white}]}>
-        <View style={[styles.iconWrap, { backgroundColor: `${tint}22` }]}>
-          <Ionicons name={icon} size={22} color={tint} />
+            backgroundColor: selected ? colors.primarySoft : colors.white}]}>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardIdentity}>
+            <Ionicons name={icon} size={24} color={tint} />
+            <Text style={styles.cardSubtitle}>{subtitle}</Text>
+          </View>
+          <View style={[styles.checkbox, { borderColor: selected ? border : colors.greyLight, backgroundColor: selected ? border : colors.white }]}>
+            {selected && <Ionicons name="checkmark-sharp" size={18} color={colors.white} />}
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.cardSubtitle}>{subtitle}</Text>
+        <View style={styles.cardContent}>
           <Text style={styles.cardTitle}>{title}</Text>
           <Text style={styles.cardDesc}>{desc}</Text>
         </View>
-        <View style={[styles.checkbox, { borderColor: selected ? border : colors.greyLight, backgroundColor: selected ? border : colors.white }]}>
-          {selected && <Ionicons name="checkmark-sharp" size={18} color={colors.white} />}
-        </View>
+        <Ionicons name={icon} size={76} color={tint} style={styles.cardWatermark} />
       </TouchableOpacity>
     );
   };
@@ -138,7 +141,7 @@ const RoleSelectScreen: React.FC = () => {
             title={t('roleSelect.endUserTitle')}
             subtitle={t('roleSelect.endUserSubtitle')}
             desc={t('roleSelect.endUserDesc')}
-            icon="search-outline"
+            icon="person-outline"
             tint={colors.primary}
             border={colors.primary}
           />
@@ -148,8 +151,8 @@ const RoleSelectScreen: React.FC = () => {
             subtitle={t('roleSelect.spSubtitle')}
             desc={t('roleSelect.spDesc')}
             icon="briefcase-outline"
-            tint={colors.secondary}
-            border={colors.secondary}
+            tint={colors.primary}
+            border={colors.primary}
           />
         </View>
 
@@ -193,49 +196,60 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.lg,
-    borderRadius: radius.lg,
+    padding: spacing.lg + 2,
+    borderRadius: radius.xl + 2,
     borderWidth: 2,
     backgroundColor: colors.white,
-    shadowColor: colors.black,
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
-    gap: spacing.md,
+    minHeight: 180,
+    position: 'relative',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+  },
+  cardIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  cardContent: {
+    paddingRight: 48,
+  },
+  cardWatermark: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.md,
+    opacity: 0.12,
   },
   iconWrap: {
     padding: spacing.md,
     borderRadius: 999,
   },
   checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: radius.sm,
+    width: 28,
+    height: 28,
+    borderRadius: 999,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: spacing.md,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 18,
     fontFamily: 'Google Sans Flex-Bold',
     color: colors.dark,
   },
   cardSubtitle: {
-    fontSize: 12,
+    fontSize: 15,
     fontFamily: 'Google Sans Flex-Bold',
     color: colors.primary,
-    marginBottom: 2,
-    textTransform: 'uppercase',
   },
   cardDesc: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: 'Inter',
     color: colors.grey,
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   motivationBox: {
     marginTop: spacing.lg,
