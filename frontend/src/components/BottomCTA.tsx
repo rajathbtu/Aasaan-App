@@ -2,7 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Animated, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 interface BottomCTAProps {
   isSticky?: boolean;
@@ -27,6 +29,7 @@ const BottomCTA: React.FC<BottomCTAProps> = ({
   containerStyle,
   buttonStyle,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const insets = useSafeAreaInsets();
   const arrowAnimation = useRef(new Animated.Value(0)).current;
 
@@ -87,10 +90,10 @@ const BottomCTA: React.FC<BottomCTAProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     padding: spacing.lg,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.greyLight,
     marginBottom: spacing.md,

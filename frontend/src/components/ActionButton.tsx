@@ -10,10 +10,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
-const darkenColor = (color: string, amount = 0.14) => {
+const darkenColor = (color: string, amount = 0.14, fallback = colors.greyBorder) => {
   const hex = color.replace('#', '');
-  if (!/^[\da-f]{6}$/i.test(hex)) return colors.greyBorder;
+  if (!/^[\da-f]{6}$/i.test(hex)) return fallback;
 
   const channels = [0, 2, 4].map((offset) =>
     Math.round(parseInt(hex.slice(offset, offset + 2), 16) * (1 - amount))
@@ -46,9 +48,9 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   buttonIcon,
   buttonSubTitle,
   showRightArrow = false,
-  buttonTitleColor = colors.dark,
-  buttonSubtitleColor = colors.grey,
-  backgroundColor = colors.white,
+  buttonTitleColor: buttonTitleColorProp,
+  buttonSubtitleColor: buttonSubtitleColorProp,
+  backgroundColor: backgroundColorProp,
   onPress,
   disabled = false,
   loading = false,
@@ -56,13 +58,17 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   trailing,
   style,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  const buttonTitleColor = buttonTitleColorProp ?? colors.dark;
+  const buttonSubtitleColor = buttonSubtitleColorProp ?? colors.grey;
+  const backgroundColor = backgroundColorProp ?? colors.card;
   const isInactive = disabled || loading;
 
   return (
     <TouchableOpacity
       style={[
         styles.button,
-        { backgroundColor, borderColor: darkenColor(backgroundColor) },
+        { backgroundColor, borderColor: darkenColor(backgroundColor, 0.14, colors.greyBorder) },
         fullWidth && styles.fullWidth,
         isInactive && styles.inactive,
         style,
@@ -89,7 +95,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',

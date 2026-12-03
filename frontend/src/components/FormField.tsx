@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * Label + icon + input row used by the onboarding screens.
@@ -54,6 +56,7 @@ const FormField: React.FC<FormFieldProps> = ({
   onBlur,
   containerStyle,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   return (
     <View style={[styles.section, containerStyle]}>
       <View style={styles.header}>
@@ -95,7 +98,7 @@ const FormField: React.FC<FormFieldProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   section: {
     marginBottom: spacing.lg,
   },

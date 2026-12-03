@@ -17,6 +17,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { acceptWorkRequest, listWorkRequests, undoAccept } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, radius, surfaces, textStyles } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import { useToast } from '../contexts/ToastContext';
 import Header from '../components/Header';
@@ -36,6 +37,7 @@ import ActionButton from '../components/ActionButton';
 import { translateText } from '../services/translation';
 import { transliterateRomanizedHindi } from '../utils/hindiTransliteration';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 async function translateValues(values: string[], locale: string, sourceLocale: string | undefined,
     isCancelled: () => boolean, onUpdate: (translations: Record<string, string>) => void) {
@@ -115,6 +117,7 @@ const SwipeableRequestCard: React.FC<{
  * promotional banner.
  */
 const SPWorkRequestsScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { token, user } = useAuth();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -822,7 +825,7 @@ const SPWorkRequestsScreen: React.FC = () => {
 
 // Styles extracted to a StyleSheet for clarity.  Colours and spacing come
 // from the theme to ensure consistency across screens.
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -853,7 +856,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.greyBorder,
     marginRight: spacing.sm,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   filterChipActive: {
     backgroundColor: colors.primaryLight,
@@ -976,7 +979,7 @@ const styles = StyleSheet.create({
   acceptedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.success,
     borderRadius: radius.lg,

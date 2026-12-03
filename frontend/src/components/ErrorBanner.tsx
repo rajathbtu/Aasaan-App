@@ -3,8 +3,10 @@ import axios from 'axios';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import ActionButton from './ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /** Warm red used by the banner's surfaces and the retry pill. */
 const RETRY_BG = '#fd7b7b';
@@ -26,6 +28,7 @@ const ErrorBanner: React.FC<ErrorBannerProps> = ({
   error,
   onRetry,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { t } = useI18n();
   if (!error) return null;
 
@@ -60,7 +63,7 @@ const ErrorBanner: React.FC<ErrorBannerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   errorBanner: {
     position: 'relative',
     flexDirection: 'row',
@@ -68,10 +71,10 @@ const styles = StyleSheet.create({
     padding: 12,
     marginHorizontal: 12,
     marginBottom: 5,
-    backgroundColor: '#fcebeb',
+    backgroundColor: colors.errorLight,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.errorBorder,
     shadowColor: colors.black,
     shadowOpacity: 0.12,
     shadowOffset: { width: 0, height: 4 },
@@ -85,7 +88,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.errorLight,
     marginRight: 10,
   },
   errorMessageContainer: {

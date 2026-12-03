@@ -10,15 +10,16 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import { closeWorkRequest, rateEndUser } from '../api/index';
 import ActionButton from './ActionButton';
 import ErrorBanner from './ErrorBanner';
 import ProfileAvatar from './ProfileAvatar';
 import SafeBottomBanner from './SafeBottomBanner';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const ratingStarColor = '#ffad00';
-const ratingStarOutlineColor = colors.greyMuted;
 
 interface RateAndReviewModalProps {
   visible: boolean;
@@ -37,6 +38,7 @@ const RateAndReviewModal: React.FC<RateAndReviewModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { t } = useI18n();
   const [selectedProviderId, setSelectedProviderId] = useState<string | 'none' | null>(null);
   const [stars, setStars] = useState(0);
@@ -203,7 +205,7 @@ const RateAndReviewModal: React.FC<RateAndReviewModalProps> = ({
                     <Ionicons
                       name={value <= stars ? 'star' : 'star-outline'}
                       size={36}
-                      color={value <= stars ? ratingStarColor : ratingStarOutlineColor} />
+                      color={value <= stars ? ratingStarColor : colors.greyMuted} />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -243,7 +245,7 @@ const RateAndReviewModal: React.FC<RateAndReviewModalProps> = ({
             buttonTitle={t('common.cancel')}
             onPress={onClose}
             buttonTitleColor={colors.primary}
-            backgroundColor={colors.white}
+            backgroundColor={colors.card}
             style={styles.cancelButton}
           />
           </ScrollView>
@@ -254,13 +256,16 @@ const RateAndReviewModal: React.FC<RateAndReviewModalProps> = ({
   );
 };
 
-const SelectionMark: React.FC<{ selected: boolean }> = ({ selected }) => (
+const SelectionMark: React.FC<{ selected: boolean }> = ({ selected }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <View style={[styles.selectionMark, selected && styles.selectionMarkSelected]}>
     {selected && <Ionicons name="checkmark" size={14} color={colors.white} />}
   </View>
 );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -271,7 +276,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     paddingBottom: spacing.xl,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
   },
@@ -424,7 +429,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.xs,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   reviewInput: {
     minHeight: 48,

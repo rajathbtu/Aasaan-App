@@ -5,10 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import Header from '../components/Header';
 import BottomCTA from '../components/BottomCTA';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import { getLanguageDisplay } from '../data/languages';
 import BlockingLoader from '../components/BlockingLoader';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const STICKY_HEIGHT = 96; // approx height of the bottom CTA area (padding + button + note)
 
@@ -19,6 +21,7 @@ const STICKY_HEIGHT = 96; // approx height of the bottom CTA area (padding + but
  * onboarding flow branches accordingly.
  */
 const RoleSelectScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   // Mode: 'edit' when opened from profile-update flows, otherwise 'onboarding'
@@ -66,19 +69,20 @@ const RoleSelectScreen: React.FC = () => {
     tint: string;
     border: string;
   }) => {
+    const { colors, styles } = useThemeStyles(createStyles);
     const selected = selectedRole === role;
     return (
       <TouchableOpacity
         onPress={() => setSelectedRole(role)}
         activeOpacity={0.9}
         style={[ styles.card, { borderColor: selected ? border : colors.greyLight,
-            backgroundColor: selected ? colors.primarySoft : colors.white}]}>
+            backgroundColor: selected ? colors.primarySoft : colors.card}]}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIdentity}>
             <Ionicons name={icon} size={24} color={tint} />
             <Text style={styles.cardSubtitle}>{subtitle}</Text>
           </View>
-          <View style={[styles.checkbox, { borderColor: selected ? border : colors.greyLight, backgroundColor: selected ? border : colors.white }]}>
+          <View style={[styles.checkbox, { borderColor: selected ? border : colors.greyLight, backgroundColor: selected ? border : colors.card }]}>
             {selected && <Ionicons name="checkmark-sharp" size={18} color={colors.white} />}
           </View>
         </View>
@@ -181,7 +185,7 @@ const RoleSelectScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   title: {
     fontSize: 22,
     fontFamily: 'Google Sans Flex-Bold',
@@ -199,7 +203,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg + 2,
     borderRadius: radius.xl + 2,
     borderWidth: 2,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     minHeight: 180,
     position: 'relative',
   },

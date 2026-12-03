@@ -2,7 +2,9 @@ import React from 'react';
 import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import SafeBottomBanner from './SafeBottomBanner';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type Option = { label: string; value: string; icon?: keyof typeof Ionicons.glyphMap };
 
@@ -24,7 +26,9 @@ const SingleSelectRadioModal: React.FC<Props> = ({
   showRadio = true,
   onSelect,
   onClose,
-}) => (
+}) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
     <View style={styles.overlay}>
       <TouchableOpacity
@@ -67,8 +71,9 @@ const SingleSelectRadioModal: React.FC<Props> = ({
     <SafeBottomBanner />
   </Modal>
 );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -76,7 +81,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '75%',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderTopLeftRadius: radius.md,
     borderTopRightRadius: radius.md,
     paddingHorizontal: spacing.lg,

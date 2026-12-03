@@ -8,13 +8,16 @@ import { useI18n } from '../i18n';
 import Header from '../components/Header';
 import ErrorBanner from '../components/ErrorBanner';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
 import SafeBottomBanner from '../components/SafeBottomBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import BottomCTA from '../components/BottomCTA';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const LocationSelectScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, updateUser } = useAuth();
@@ -230,7 +233,7 @@ const LocationSelectScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.light,
@@ -246,7 +249,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   bottomPanel: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.greyLight,
     paddingHorizontal: spacing.lg,
@@ -305,7 +308,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   radiusCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.greyLight,
     borderRadius: radius.lg,
@@ -340,7 +343,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radiusCellInactive: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderColor: colors.greyBorder,
   },
   radiusCellActive: {

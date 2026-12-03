@@ -5,7 +5,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import { completeOnboarding, sendOtp } from '../api';
 import Header from '../components/Header';
-import { colors, spacing } from '../theme';
+import { spacing } from '../theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 type DeepLinkParams = {
   data?: string;
@@ -26,6 +27,7 @@ const getDeepLinkParams = (params: Record<string, unknown> | undefined): DeepLin
 };
 
 const SPOnboardSimpleScreen: React.FC = () => {
+  const { colors } = useTheme();
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, token, login, logout, loading: authLoading } = useAuth();

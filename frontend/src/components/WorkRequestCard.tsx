@@ -10,9 +10,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useI18n } from '../i18n';
 import { colors, radius, spacing, surfaces } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { buildTimeAgo } from '../utils/commonUtils';
 import ServiceIcon from './ServiceIcon';
 import ActionButton from './ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /** Accent orange used by the "boost" affordance on this card. */
 const BOOST_ORANGE = '#fb923c';
@@ -34,6 +36,7 @@ const WorkRequestCard: React.FC<WorkRequestCardProps> = ({
   onPress,
   onBoostPress,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { t } = useI18n();
   const timeAgo = buildTimeAgo(t);
   const isClosed = request.status === 'closed' || request.status === 'completed';
@@ -138,7 +141,7 @@ const WorkRequestCard: React.FC<WorkRequestCardProps> = ({
                   buttonIcon="flash"
                   buttonTitle={t('userRequests.boost')}
                   buttonTitleColor={BOOST_ORANGE}
-                  backgroundColor={colors.white}
+                  backgroundColor={colors.card}
                   onPress={onBoostPress}
                   style={styles.boostButton}
                 />
@@ -151,7 +154,7 @@ const WorkRequestCard: React.FC<WorkRequestCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   card: {
     ...surfaces.card,
     marginHorizontal: spacing.md,
@@ -206,7 +209,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
   },
   statusBadgeActive: {
-    backgroundColor: '#d9f9e8',
+    backgroundColor: colors.successLight,
   },
   statusBadgeCompleted: {
     backgroundColor: colors.successLight,
@@ -246,7 +249,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successLight,
   },
   statusBandEmpty: {
-    backgroundColor: '#fff7ed',
+    backgroundColor: colors.warningLight,
   },
   statusBandText: {
     flex: 1,
@@ -274,13 +277,13 @@ const styles = StyleSheet.create({
     height: 30,
     paddingHorizontal: 10,
     borderRadius: 15,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   clockCircle: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -296,13 +299,13 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.sm,
   },
   bandChevronEmpty: {
-    backgroundColor: '#fff7ed',
+    backgroundColor: colors.warningLight,
   },
 });
 

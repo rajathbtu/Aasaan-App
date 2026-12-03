@@ -11,6 +11,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, surfaces } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { getWorkRequest } from '../api/index';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
@@ -24,10 +25,12 @@ import RateAndReviewModal from '../components/RateAndReviewModal';
 import ActionButton from '../components/ActionButton';
 import SkeletonLoader from '../components/SkeletonLoader';
 import ProfileAvatar from '../components/ProfileAvatar';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const getProfileAge = (birthYear: number, now = new Date()): number => now.getFullYear() - birthYear;
 
 const WorkRequestDetailsScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { token, user } = useAuth();
@@ -285,7 +288,7 @@ const WorkRequestDetailsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.light,

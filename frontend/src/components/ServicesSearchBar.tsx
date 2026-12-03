@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { StyleProp, StyleSheet, TextInput, TouchableOpacity, View, ViewStyle, type TextInputInstance,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, surfaces } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type ServicesSearchBarProps = {
   value: string;
@@ -20,6 +22,7 @@ const ServicesSearchBar: React.FC<ServicesSearchBarProps> = ({
   style,
   inputRef,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const hasRotatingPlaceholders = placeholders.length > 0;
 
@@ -57,7 +60,7 @@ const ServicesSearchBar: React.FC<ServicesSearchBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   wrapper: {
     ...surfaces.field,
     position: 'relative',

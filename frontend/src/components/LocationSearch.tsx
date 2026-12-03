@@ -4,6 +4,7 @@ import MapView, { PROVIDER_GOOGLE, type MapViewType, type Region } from './AppMa
 import { Ionicons } from '@expo/vector-icons';
 import locationMarkerIcon from '../../assets/location_marker.png';
 import { colors, spacing, radius, sizes } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { locationManager, useLocation } from '../services/LocationManager';
 import EdgeLoader from './EdgeLoader';
 import Header from './Header';
@@ -13,6 +14,7 @@ import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/o
 import { placesAutocomplete, placeDetails, reverseGeocode } from '../services/googlePlacesApi';
 import { useToast } from '../contexts/ToastContext';
 import { useI18n } from '../i18n';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const MAX_SAVED_LOCATIONS = 3;
 const CITY_LEVEL_DELTA = 0.4;
@@ -59,6 +61,7 @@ const LocationSearch: React.FC<Props> = ({
   isServiceArea = false,
   serviceAreaRadiusKm = DEFAULT_SERVICE_AREA_RADIUS_KM,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { t } = useI18n();
   const colorScheme = useColorScheme();
   const { user } = useAuth();
@@ -594,7 +597,7 @@ const LocationSearch: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   inputWrap: {
     position: 'relative',
   },
@@ -604,7 +607,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     color: colors.dark,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     paddingRight: sizes.inputRightPadding,
     fontSize: 16,
     fontFamily: 'Inter-SemiBold',
@@ -624,7 +627,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.greyLight,
     overflow: 'hidden',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   iconWrap: {
     width: 24,
@@ -683,7 +686,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: colors.card,
     zIndex: 1,
   },
   mapInputOverlay: {
@@ -694,7 +697,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   mapInput: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.primary,
     borderRadius: radius.md,
@@ -754,7 +757,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.primaryBorder,
     borderRadius: 12,
@@ -792,7 +795,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
     width: '100%',
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.xl,

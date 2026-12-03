@@ -12,6 +12,8 @@ import {
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { RazorpayWebPaymentOptions, RazorpayWebResponse, RazorpayWeb } from '../api/razorpayWeb';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useTheme, useThemeStyles } from '../contexts/ThemeContext';
 
 interface RazorpayWebViewProps {
   visible: boolean;
@@ -28,6 +30,8 @@ export const RazorpayWebView: React.FC<RazorpayWebViewProps> = ({
   onError,
   onCancel,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  const { isDark } = useTheme();
   const [loading, setLoading] = useState(true);
 
   const handleMessage = (event: any) => {
@@ -110,12 +114,12 @@ export const RazorpayWebView: React.FC<RazorpayWebViewProps> = ({
       onRequestClose={handleClose}
     >
       <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" />
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
         
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <Ionicons name="close" size={24} color="#333" />
+            <Ionicons name="close" size={24} color={colors.dark} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Payment</Text>
           <View style={styles.placeholder} />
@@ -173,10 +177,10 @@ export const RazorpayWebView: React.FC<RazorpayWebViewProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -185,8 +189,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    backgroundColor: '#fff',
+    borderBottomColor: colors.greyLight,
+    backgroundColor: colors.card,
   },
   closeButton: {
     padding: 8,
@@ -194,7 +198,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.dark,
   },
   placeholder: {
     width: 40,
@@ -208,13 +212,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
     fontSize: 16,
-    color: '#666',
+    color: colors.grey,
     marginTop: 10,
   },
 });

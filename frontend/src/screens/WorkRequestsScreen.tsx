@@ -15,9 +15,11 @@ import { listWorkRequests } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import { buildTimeAgo } from '../utils/commonUtils';
 import SkeletonLoader from '../components/SkeletonLoader';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type RequestTab = 'active' | 'completed';
 type RequestsByTab = Record<RequestTab, any[]>;
@@ -29,6 +31,7 @@ type RequestsByTab = Record<RequestTab, any[]>;
  * request optionally prompts for a rating in the backend.
  */
 const WorkRequestsScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { token, user } = useAuth();
   const navigation = useNavigation<any>();
   const { t } = useI18n();
@@ -145,7 +148,7 @@ const WorkRequestsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light,

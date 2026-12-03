@@ -23,6 +23,8 @@ export const colors = {
   surface: '#F3F8F5',
   /** Pure white */
   white: '#ffffff',
+  /** Card and input surface, distinct from white action foregrounds. */
+  card: '#ffffff',
   /** Pure black */
   black: '#000000',
   /** Dark text colour for headings. */
@@ -48,6 +50,9 @@ export const colors = {
   warning: '#facc15',
   /** Light warning tint for badges and subtle backgrounds. */
   warningLight: '#fef3c7',
+  errorLight: '#fef2f2',
+  errorBorder: '#fecaca',
+  overlay: 'rgba(255, 255, 255, 0.35)',
   /** Success colour for completed tasks. */
   success: '#00B878',
   /** Dark success colour for high-emphasis positive actions. */
@@ -59,6 +64,34 @@ export const colors = {
   violet: '#8b5cf6',
   violetStrong: '#a855f7',
 };
+
+export type ThemeColors = { [Key in keyof typeof colors]: string };
+
+export function getThemeColors(isDark: boolean): ThemeColors {
+  if (!isDark) return colors;
+  return {
+    ...colors,
+    light: '#18211c',
+    background: '#101713',
+    paper: '#1b2620',
+    surface: '#202c25',
+    card: '#1b2620',
+    dark: '#e7f1eb',
+    grey: '#b1bfb6',
+    greyMuted: '#87968d',
+    greyLight: '#334239',
+    greyBorder: '#425147',
+    primaryLight: '#173b2e',
+    primarySoft: '#15261e',
+    primaryBorder: '#2b6f53',
+    infoLight: '#172c36',
+    warningLight: '#392f16',
+    errorLight: '#3b1f20',
+    errorBorder: '#6b3032',
+    overlay: 'rgba(0, 0, 0, 0.45)',
+    successLight: '#15382b',
+  };
+}
 
 export const spacing = {
   xs: 4,
@@ -100,6 +133,19 @@ export const tints = {
   orangeSoft: '#ffedd5',
   amberSoft: '#fffbeb',
 };
+
+export function getThemeTints(isDark: boolean) {
+  if (!isDark) return tints;
+  return {
+    purpleSoft: '#2a2340',
+    blueSoft: '#1b2b40',
+    greenSoft: '#17382b',
+    orangeSoft: '#3a281a',
+    amberSoft: '#3b3219',
+  };
+}
+
+export type ThemeTints = ReturnType<typeof getThemeTints>;
 
 
 export const shadows = {
@@ -167,40 +213,50 @@ export const borders = {
 } as const;
 
 
-export const surfaces = {
-  /** Resting card surface: white fill, hairline border, soft shadow. */
-  card: {
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    ...borders.subtle,
-    ...shadows.sm,
-  },
-  /** Grid tile surface: slightly larger radius and a stronger lift. */
-  tile: {
-    backgroundColor: colors.white,
-    borderRadius: radius.xl + 2,
-    ...borders.subtle,
-    ...shadows.md,
-  },
-  /** Input/search field surface: pill‑ish radius, soft lift. */
-  field: {
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    ...borders.subtle,
-    ...shadows.md,
-  },
-  /** Accented surface for highlighted/active content (unread rows etc). */
-  highlight: {
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    ...borders.accent,
-    ...shadows.sm,
-  },
-  /** Removes the lift again — useful for skeletons or pressed states. */
-  flat: {
-    elevation: 0,
-    shadowOpacity: 0,
-    boxShadow: 'none',
-    borderWidth: 0,
-  } as ViewStyle,
-} satisfies Record<string, ViewStyle>;
+export function getSurfaces(colors: ThemeColors) {
+  return {
+    /** Resting card surface: elevated fill, hairline border, soft shadow. */
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.xl,
+      borderWidth: 1,
+      borderColor: colors.greyLight,
+      ...shadows.sm,
+    },
+    /** Grid tile surface: slightly larger radius and a stronger lift. */
+    tile: {
+      backgroundColor: colors.card,
+      borderRadius: radius.xl + 2,
+      borderWidth: 1,
+      borderColor: colors.greyLight,
+      ...shadows.md,
+    },
+    /** Input/search field surface: pill-ish radius, soft lift. */
+    field: {
+      backgroundColor: colors.card,
+      borderRadius: radius.xl,
+      borderWidth: 1,
+      borderColor: colors.greyLight,
+      ...shadows.md,
+    },
+    /** Accented surface for highlighted/active content (unread rows etc). */
+    highlight: {
+      backgroundColor: colors.card,
+      borderRadius: radius.xl,
+      borderWidth: 2,
+      borderColor: colors.primaryBorder,
+      ...shadows.sm,
+    },
+    /** Removes the lift again — useful for skeletons or pressed states. */
+    flat: {
+      elevation: 0,
+      shadowOpacity: 0,
+      boxShadow: 'none',
+      borderWidth: 0,
+    } as ViewStyle,
+  } satisfies Record<string, ViewStyle>;
+}
+
+export type ThemeSurfaces = ReturnType<typeof getSurfaces>;
+
+export const surfaces = getSurfaces(colors);

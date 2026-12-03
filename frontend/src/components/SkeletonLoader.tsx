@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View, StyleSheet } from 'react-native';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type Props = {
   /** Number of skeleton cards to render (default 3). */
@@ -15,6 +17,7 @@ type Props = {
  * spinner.
  */
 const SkeletonLoader: React.FC<Props> = ({ count = 3 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const opacity = useRef(new Animated.Value(0.2)).current;
 
   useEffect(() => {
@@ -50,14 +53,14 @@ const SkeletonLoader: React.FC<Props> = ({ count = 3 }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   card: {
     borderWidth: 1,
     borderColor: colors.greyLight,
     borderRadius: radius.xl,
     padding: spacing.md,
     marginBottom: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   headerRow: {
     flexDirection: 'row',

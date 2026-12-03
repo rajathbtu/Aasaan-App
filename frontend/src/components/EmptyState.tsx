@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type EmptyStateProps = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -9,7 +11,9 @@ type EmptyStateProps = {
   description: string;
 };
 
-const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description }) => (
+const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <View style={styles.container}>
     <View style={styles.iconWrap}>
       <Ionicons name={icon} size={40} color={colors.primary} />
@@ -18,8 +22,9 @@ const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description }) => 
     <Text style={styles.description}>{description}</Text>
   </View>
 );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',

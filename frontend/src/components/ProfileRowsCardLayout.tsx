@@ -1,6 +1,8 @@
 import React, { ReactNode } from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type ProfileRowsCardLayoutProps = {
   title?: string;
@@ -13,6 +15,7 @@ const ProfileRowsCardLayout: React.FC<ProfileRowsCardLayoutProps> = ({
   children,
   containerStyle,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const rows = React.Children.toArray(children).filter(Boolean);
 
   return (
@@ -30,7 +33,7 @@ const ProfileRowsCardLayout: React.FC<ProfileRowsCardLayoutProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   section: {
     marginTop: spacing.xl,
     paddingHorizontal: spacing.lg,
@@ -42,7 +45,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.xl,
     overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth,

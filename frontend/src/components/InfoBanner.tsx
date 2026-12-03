@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type BannerTheme = 'grey' | 'red' | 'green';
 
@@ -27,6 +29,7 @@ const themeMap: Record<BannerTheme, { icon: keyof typeof Ionicons.glyphMap; colo
  * Render it conditionally at the call site (e.g. `{visible && <InfoBanner ... />}`).
  */
 const InfoBanner: React.FC<InfoBannerProps> = ({ message, style, theme, autoDismissMs, onDismiss }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   useEffect(() => {
     if (!autoDismissMs || !onDismiss) return;
 
@@ -47,7 +50,7 @@ const InfoBanner: React.FC<InfoBannerProps> = ({ message, style, theme, autoDism
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   infoBanner: {
     flexDirection: 'row',
     alignItems: 'center',

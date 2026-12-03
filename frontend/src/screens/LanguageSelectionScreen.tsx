@@ -16,12 +16,15 @@ import Header from '../components/Header';
 import BottomCTA from '../components/BottomCTA';
 import BlockingLoader from '../components/BlockingLoader';
 import { spacing, colors, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useToast } from '../contexts/ToastContext';
 import { prepareTargetLanguage } from '../services/translation';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const STICKY_HEIGHT = 72; // approx height of the bottom CTA area (padding + button)
 
 const LanguageSelectionScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
@@ -136,7 +139,7 @@ const LanguageSelectionScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light,
@@ -161,7 +164,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.greyBorder,
     borderRadius: radius.lg,

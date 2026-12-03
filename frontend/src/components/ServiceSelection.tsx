@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutAnimation, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { borders, colors, spacing, surfaces } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { getServices } from '../api';
 import ServiceIcon from './ServiceIcon';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 export type Service = {
   id: string;
@@ -85,7 +87,9 @@ export const ServiceCategoryGrid: React.FC<ServiceCategoryGridProps> = ({
   servicesByCategory,
   selectedIds = [],
   onServicePress,
-}) => (
+}) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <>
     {Object.keys(servicesByCategory).map(category => (
       <View key={category} style={styles.categorySection}>
@@ -107,6 +111,7 @@ export const ServiceCategoryGrid: React.FC<ServiceCategoryGridProps> = ({
     ))}
   </>
 );
+};
 
 export type ServiceCardProps = {
   service: Service;
@@ -114,7 +119,9 @@ export type ServiceCardProps = {
   onPress: () => void;
 };
 
-export const ServiceCard: React.FC<ServiceCardProps> = ({ service, selected = false, onPress }) => (
+export const ServiceCard: React.FC<ServiceCardProps> = ({ service, selected = false, onPress }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <TouchableOpacity
     style={[styles.serviceCard, selected && styles.serviceCardSelected]}
     onPress={onPress}
@@ -130,8 +137,9 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service, selected = fa
     </Text>
   </TouchableOpacity>
 );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   categorySection: { marginBottom: spacing.xl },
   categoryHeading: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
   categoryMarker: { width: 4, height: 18, borderRadius: 2, backgroundColor: colors.primary, marginRight: spacing.sm },

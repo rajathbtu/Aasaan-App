@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useI18n } from '../i18n';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * A simple splash screen shown on startup.  It displays the app name
@@ -12,6 +14,7 @@ import { colors, spacing } from '../theme';
  * authentication context in the root navigator for persistent login.
  */
 const LaunchScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const { t } = useI18n();
   useEffect(() => {
@@ -41,7 +44,7 @@ const LaunchScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',

@@ -2,6 +2,8 @@ import React, { ReactNode } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type SharedProps = {
   title?: string;
@@ -29,6 +31,7 @@ type CustomProps = SharedProps & {
 type ProfileFieldProps = TextfieldProps | CustomProps;
 
 const ProfileField: React.FC<ProfileFieldProps> = (props) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const fieldContent = props.fieldType === 'textfield'
     ? props.editing && props.onChangeText
       ? (
@@ -81,11 +84,11 @@ const ProfileField: React.FC<ProfileFieldProps> = (props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
   },

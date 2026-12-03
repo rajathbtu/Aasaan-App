@@ -6,6 +6,8 @@ import { sendOtp } from '../api';
 import { useI18n } from '../i18n';
 import { useToast } from '../contexts/ToastContext';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /** Default code length. Aadhaar OTP is 6 digits, so callers can override. */
 const OTP_LENGTH = 4;
@@ -55,6 +57,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   phone, language, onOtpChange, loading = false,
   length = OTP_LENGTH, onResend,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { t } = useI18n(language);
   const { showToast } = useToast();
   const [otp, setOtp] = useState('');
@@ -196,7 +199,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   otpField: {
     alignSelf: 'center',
     width: '100%',
@@ -210,7 +213,7 @@ const styles = StyleSheet.create({
     maxWidth: FIELD_WIDTH,
     height: FIELD_HEIGHT,
     justifyContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.greyBorder,
     borderRadius: radius.md,

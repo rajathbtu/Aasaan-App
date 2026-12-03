@@ -14,7 +14,9 @@ import OtpInput from '../../../components/OtpInput';
 import InfoBanner from '../../../components/InfoBanner';
 import FormField from '../../../components/FormField';
 import { colors, spacing, radius, shadows } from '../../../theme';
+import type { ThemeColors, ThemeSurfaces } from '../../../theme';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useThemeStyles } from '../../../contexts/ThemeContext';
 import {
   SandboxAadhaarOfflineEkycResult,
   SandboxAadhaarOfflineEkycOtpSession,
@@ -48,6 +50,7 @@ const GENDER_LABEL: Record<string, string> = {
  * the backend's provider-agnostic KYC service.
  */
 const SandboxAadhaarOfflineEkycScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { token, refreshUser } = useAuth();
 
   const [state, setState] = useState<KycState>('idle');
@@ -318,13 +321,11 @@ const SandboxAadhaarOfflineEkycScreen: React.FC = () => {
   );
 };
 
-export default SandboxAadhaarOfflineEkycScreen;
-
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.light },
   scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxl },
   hero: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
@@ -342,7 +343,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 18, fontWeight: '700', color: colors.dark, marginBottom: spacing.xs },
   heroBody: { fontSize: 14, color: colors.grey, lineHeight: 20 },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.xl,
     padding: spacing.lg,
     ...shadows.sm,
@@ -392,14 +393,16 @@ const styles = StyleSheet.create({
   secondaryButtonText: { color: colors.grey, fontSize: 14, fontWeight: '600' },
   busyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   errorBanner: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.errorLight,
     borderRadius: radius.lg,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.errorBorder,
     marginTop: spacing.lg,
   },
   errorHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
   errorTitle: { fontSize: 13, fontWeight: '700', color: colors.error },
   errorText: { fontSize: 13, color: colors.dark, marginTop: spacing.xs, lineHeight: 18 },
 });
+
+export default SandboxAadhaarOfflineEkycScreen;

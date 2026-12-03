@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-nati
 import { useNavigation, useRoute, usePreventRemove } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import WorkRequestCard from '../components/WorkRequestCard';
 import ActionButton from '../components/ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * Confirmation screen displayed after a work request has been created.
@@ -15,6 +17,7 @@ import ActionButton from '../components/ActionButton';
  * separate screen.
  */
 const WorkRequestCreatedScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { t } = useI18n();
@@ -63,7 +66,7 @@ const WorkRequestCreatedScreen: React.FC = () => {
       <ActionButton
         buttonTitle="Close"
         buttonIcon="close-circle-outline"
-        backgroundColor={colors.white}
+        backgroundColor={colors.card}
         onPress={closeScreen}
         style={styles.closeButton} />
 
@@ -130,7 +133,7 @@ const WorkRequestCreatedScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   scrollView: {
     flex: 1,
     backgroundColor: colors.light,

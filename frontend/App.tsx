@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import 'react-native-get-random-values'; 
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,7 +14,8 @@ import { locationManager } from './src/services/LocationManager';
 import { NotificationCountProvider, useNotificationCount } from './src/contexts/NotificationCountContext';
 import { ToastProvider } from './src/contexts/ToastContext';
 import { markNotificationRead } from './src/api';
-import { colors, radius, spacing } from './src/theme';
+import { radius, spacing } from './src/theme';
+import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import * as Notifications from 'expo-notifications';
 
 // Import screens
@@ -135,6 +136,7 @@ function NotificationHandler({ navigationReady }: { navigationReady: boolean }) 
 // finishes loading the current user from secure storage.
 function RootNavigator() {
   const { user, loading } = useAuth();
+  const { colors } = useTheme();
   const wasAuthenticated = useRef(false);
 
   // On logout, stale onboarding routes (e.g. SPSelectServices) can survive the
@@ -150,7 +152,7 @@ function RootNavigator() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
         <ActivityIndicator size="large" />
       </View>
     );
@@ -230,6 +232,7 @@ function AuthStack() {
 // Main application tabs differ based on the user role
 function MainTabs() {
   const { user } = useAuth();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   if (!user) return null;
   const isProvider = user.role === 'serviceProvider';
@@ -248,7 +251,7 @@ function MainTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.grey,
         tabBarStyle: {
-          backgroundColor: colors.white,
+          backgroundColor: colors.paper,
           borderTopColor: colors.greyLight,
           borderTopWidth: 1,
           elevation: 8,
@@ -342,15 +345,28 @@ type RootStackParamList = {
 export type AuthStackNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 export type RootStackNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
-export default function App() {
+function AppContent() {
   const [navigationReady, setNavigationReady] = React.useState(false);
+  const {isDark, colors } = useTheme();
   const [fontsLoaded, fontError] = useFonts(customFonts);
+  const navigationTheme = React.useMemo(() => ({
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.paper,
+      text: colors.dark,
+      border: colors.greyLight,
+      notification: colors.accent,
+    },
+  }), [isDark, colors]);
 
   if (fontError) throw fontError;
   if (!fontsLoaded) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator color={colors.primary} size="large" />
       </View>
     );
   }
@@ -366,8 +382,9 @@ export default function App() {
               onReady={() => setNavigationReady(true)}
               linking={linking as any}
               documentTitle={documentTitle as any}
+              theme={navigationTheme}
             >
-              <StatusBar style="dark" />
+              <StatusBar style={isDark ? 'light' : 'dark'} />
               <RootNavigator />
             </NavigationContainer>
           </ToastProvider>
@@ -375,4 +392,8 @@ export default function App() {
       </NotificationCountProvider>
     </AuthProvider>
   );
+}
+
+export default function App() {
+  return <ThemeProvider><AppContent /></ThemeProvider>;
 }

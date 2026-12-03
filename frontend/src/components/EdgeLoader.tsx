@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { useTheme } from '../contexts/ThemeContext';
 
 type EdgeLoaderProps = {
   height?: number;
@@ -14,12 +15,15 @@ type EdgeLoaderProps = {
 const EdgeLoader: React.FC<EdgeLoaderProps> = ({
   height = 4,
   barWidth = 140,
-  trackColor = '#d9f5f5',
-  barColor = '#4dd0e1',
+  trackColor: trackColorProp,
+  barColor: barColorProp,
   duration = 900,
   visible = true,
   style,
 }) => {
+  const { colors } = useTheme();
+  const trackColor = trackColorProp ?? colors.surface;
+  const barColor = barColorProp ?? '#4dd0e1';
   const translateX = useRef(new Animated.Value(-320)).current;
 
   useEffect(() => {

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 export type SegmentedTab = {
   key: string;
@@ -14,7 +16,9 @@ type SegmentedTabsProps = {
   onChange: (key: string) => void;
 };
 
-const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeKey, onChange }) => (
+const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeKey, onChange }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
+  return (
   <View style={styles.container}>
     {tabs.map((tab) => {
       const active = tab.key === activeKey;
@@ -40,8 +44,9 @@ const SegmentedTabs: React.FC<SegmentedTabsProps> = ({ tabs, activeKey, onChange
     })}
   </View>
 );
+};
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     backgroundColor: colors.greyLight,
@@ -80,10 +85,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     marginLeft: spacing.sm,
     borderRadius: radius.xl,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   countBadgeActive: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   countText: {
     fontSize: 12,

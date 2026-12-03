@@ -9,13 +9,16 @@ import InfoBanner from '../components/InfoBanner';
 import ErrorBanner from '../components/ErrorBanner';
 import ServicesSearchBar from '../components/ServicesSearchBar';
 import { colors, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SafeBottomBanner from '../components/SafeBottomBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import ActionButton from '../components/ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const SPSelectServicesScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, updateUser } = useAuth();
@@ -203,7 +206,7 @@ const SPSelectServicesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   scrollArea: {
     flex: 1,
   },
@@ -234,7 +237,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.greyLight,
     paddingHorizontal: spacing.md,

@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Appearance, View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation, useNavigationState } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme, useThemeStyles } from '../contexts/ThemeContext';
 import { useToast } from '../contexts/ToastContext';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import { getLanguageDisplay } from '../data/languages';
 import Header from '../components/Header';
@@ -32,8 +34,10 @@ type ProfileSelector = 'workSinceYear' | 'birthYear' | 'gender';
  * logout.  Certain fields (phone number) are not editable once set.
  */
 const ProfileScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const { user, token, updateUser, logout, setLanguage: setGlobalLanguage, refreshUser } = useAuth();
+  const { isDark, setIsDark } = useTheme();
   const { t, lang } = useI18n();
   const { showToast } = useToast();
   const isBottomTabsDisplayed = useNavigationState(state => state.type === 'tab');
@@ -94,17 +98,12 @@ const ProfileScreen: React.FC = () => {
   const [pendingGender, setPendingGender] = useState(initialGender || '');
   const [pendingBio, setPendingBio] = useState(initialBio);
   const [editingBio, setEditingBio] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSavingName, setIsSavingName] = useState(false);
   const [isSavingBio, setIsSavingBio] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isPhotoSourcePickerVisible, setIsPhotoSourcePickerVisible] = useState(false);
   const [activeSelector, setActiveSelector] = useState<ProfileSelector | null>(null);
-
-  useEffect(() => {
-    Appearance.setColorScheme(darkMode ? 'dark' : 'light');
-  }, [darkMode]);
 
   useEffect(() => {
     // If user object updates (after save), sync pending state
@@ -282,6 +281,11 @@ const ProfileScreen: React.FC = () => {
   };
 
   const showPhotoSourceOptions = () => setIsPhotoSourcePickerVisible(true);
+  const onDarkModeChange = (value: boolean) => {
+    void setIsDark(value)
+      .then(() => setProfileError(null))
+      .catch(error => setProfileError(error));
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -548,12 +552,12 @@ const ProfileScreen: React.FC = () => {
             title={t('profile.darkMode')}
             titleIcon="moon-outline"
             fieldType="custom"
-            onPress={() => setDarkMode(value => !value)}
+            onPress={() => onDarkModeChange(!isDark)}
             trailingContent={
               <Switch
-                value={darkMode}
-                onValueChange={setDarkMode}
-                thumbColor={darkMode ? colors.primary : colors.white}
+                value={isDark}
+                onValueChange={onDarkModeChange}
+                thumbColor={isDark ? colors.primary : colors.white}
                 trackColor={{ true: colors.primaryBorder, false: colors.greyLight }}
               />
             }>
@@ -632,7 +636,7 @@ const ProfileScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   photoSection: {
     alignItems: 'center',
     marginTop: spacing.md,

@@ -2,11 +2,14 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useLocation } from '../services/LocationManager';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const formatCoords = (value?: number | null) =>
   typeof value === 'number' ? value.toFixed(4) : '—';
 
 const DetectedLocationCard: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { gpsLocation, ipLocation, gpsStatus, getIPLocation } = useLocation();
 
   useEffect(() => {
@@ -28,9 +31,9 @@ const DetectedLocationCard: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   locationPanel: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,

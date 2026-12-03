@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GOOGLE_PLACES_API_KEY } from '../config';
+import { useTheme } from '../contexts/ThemeContext';
 
 export type Region = {
   latitude: number;
@@ -119,6 +120,7 @@ declare global {
 }
 
 const AppMapView = forwardRef<MapViewType, MapViewProps>((props, ref) => {
+  const { colors } = useTheme();
   const { initialRegion, serviceArea, onMapReady, onPanDrag, onRegionChangeComplete } = props;
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<GoogleMap | null>(null);
@@ -206,7 +208,7 @@ const AppMapView = forwardRef<MapViewType, MapViewProps>((props, ref) => {
   return (
     <View style={props.style}>
       <div ref={mapElementRef} style={styles.mapElement as React.CSSProperties} />
-      {error && <View style={styles.errorOverlay} />}
+      {error && <View style={[styles.errorOverlay, { backgroundColor: colors.background }]} />}
     </View>
   );
 });

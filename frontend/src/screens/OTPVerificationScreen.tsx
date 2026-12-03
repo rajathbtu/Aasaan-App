@@ -19,8 +19,11 @@ import Header from '../components/Header';
 import ActionButton from '../components/ActionButton';
 import OtpInput from '../components/OtpInput';
 import { spacing, colors, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const OTPVerificationScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { phone, language } = (route.params as any) || {};
@@ -85,7 +88,7 @@ const OTPVerificationScreen: React.FC = () => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }} >
+    <View style={{ flex: 1, backgroundColor: colors.card }} >
         {/* Header */}
         <Header title={t('otp.header')} showBackButton={true} showNotification={false}/>
         <View style={{ height: spacing.sm }} />
@@ -148,7 +151,7 @@ const OTPVerificationScreen: React.FC = () => {
           statusBarTranslucent={true}
         >
           <SafeAreaProvider>
-            <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }} edges={['top', 'bottom']}>
+            <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }} edges={['top', 'bottom']}>
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.greyLight }}>
                 <TouchableOpacity onPress={() => setWebOpen(false)} style={{ padding: 8 }}>
                   <Icon name="close" size={18} color={colors.dark} />
@@ -156,12 +159,12 @@ const OTPVerificationScreen: React.FC = () => {
                 <Text style={{ fontSize: 16, fontWeight: '600', marginLeft: 6, color: colors.dark }}>{webTitle}</Text>
               </View>
               <WebView
-                style={{ flex: 1, backgroundColor: colors.white }}
+                style={{ flex: 1, backgroundColor: colors.card }}
                 source={{ uri: webUrl }}
                 startInLoadingState={true}
                 contentInsetAdjustmentBehavior="never"
                 renderLoading={() => (
-                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
+                  <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
                     <ActivityIndicator size="large" />
                   </View>
                 )}
@@ -173,7 +176,7 @@ const OTPVerificationScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   separator: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.greyLight,

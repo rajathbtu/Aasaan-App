@@ -6,9 +6,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, spacing, radius, tints } from '../theme';
+import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces, ThemeTints } from '../theme';
 import { useI18n } from '../i18n';
 import ActionButton from './ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * Shared "Go Professional / Upgrade" promotional component used by
@@ -47,6 +49,7 @@ const FEATURE_KEYS = [
 const noop = () => {};
 
 const UpgradeProBanner: React.FC<Props> = ({ variant = 'card', onPress, onClose }) => {
+  const { colors, tints, styles } = useThemeStyles(createStyles);
   const { t } = useI18n();
 
   /* ------------------------------------------------------------------ */
@@ -170,7 +173,7 @@ const UpgradeProBanner: React.FC<Props> = ({ variant = 'card', onPress, onClose 
 
 export default UpgradeProBanner;
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces, tints: ThemeTints) => StyleSheet.create({
   /* ---------- shared pieces ---------- */
   titleRow: {
     flexDirection: 'row',
@@ -267,7 +270,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   pricePill: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,

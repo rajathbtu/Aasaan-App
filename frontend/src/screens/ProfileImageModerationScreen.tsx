@@ -7,11 +7,13 @@ import { approveProfileImage, blockProfileImage, listProfileImagesForReview } fr
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import { colors, radius, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { getOptimizedProfileImageUrl } from '../utils/profileImage';
 import Header from '../components/Header';
 import ErrorBanner from '../components/ErrorBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import SafeBottomBanner from '../components/SafeBottomBanner';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 interface ProfileImageCandidate {
   id: string;
@@ -21,6 +23,7 @@ interface ProfileImageCandidate {
 }
 
 const ProfileImageModerationScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const { token } = useAuth();
   const { t } = useI18n();
@@ -138,8 +141,8 @@ const ProfileImageModerationScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.white },
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.card },
   listContent: { padding: spacing.md, flexGrow: 1 },
   candidate: {
     flexDirection: 'row',
@@ -149,7 +152,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.greyLight,
     borderRadius: radius.sm,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   preview: { width: 104, height: 104, borderRadius: radius.sm, backgroundColor: colors.greyLight },
   details: { flex: 1, justifyContent: 'center', gap: spacing.xs },

@@ -26,13 +26,16 @@ import ActionButton from '../components/ActionButton';
 import FormField from '../components/FormField';
 import CountryCodePrefix from '../components/CountryCodePrefix';
 import { spacing, colors, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { TRUECALLER_APP_KEY } from '../config';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * Screen to collect the user's mobile number and send an OTP.
  * Business logic unchanged — only UI has been styled to match the mockups.
  */
 const MobileInputScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { language } = (route.params as any) || {};
@@ -267,7 +270,7 @@ const MobileInputScreen: React.FC = () => {
       {/* In-app WebView Modal */}
       <Modal visible={webOpen} animationType="slide" onRequestClose={() => setWebOpen(false)}>
         <SafeAreaProvider>
-          <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.greyLight }}>
               <TouchableOpacity onPress={() => setWebOpen(false)} style={{ padding: 8 }}>
                 <Icon name="close" size={18} color={colors.dark} />
@@ -275,12 +278,12 @@ const MobileInputScreen: React.FC = () => {
               <Text style={{ fontSize: 16, fontWeight: '600', marginLeft: 6, color: colors.dark }}>{webTitle}</Text>
             </View>
             <WebView 
-              style={{ flex: 1, backgroundColor: colors.white }}
+              style={{ flex: 1, backgroundColor: colors.card }}
               source={{ uri: webUrl }}
               startInLoadingState={true}
               contentInsetAdjustmentBehavior="never"
               renderLoading={() => (
-                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}>
+                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
                   <ActivityIndicator size="large" />
                 </View>
               )} 
@@ -292,11 +295,11 @@ const MobileInputScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   scrollContent: {
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
 
   langChip: {

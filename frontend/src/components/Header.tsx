@@ -4,9 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, shadows, spacing } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useAuth } from '../contexts/AuthContext';
 import { useNotificationCount } from '../contexts/NotificationCountContext';
 import ProfileAvatar from './ProfileAvatar';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type HeaderProps = {
   title: string;
@@ -43,6 +45,7 @@ const Header: React.FC<HeaderProps> = ({
   subheader,
   titleStyle,
 }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -137,9 +140,9 @@ const Header: React.FC<HeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   safeArea: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.greyLight,
     ...shadows.md,

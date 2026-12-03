@@ -20,12 +20,15 @@ import FormField from '../components/FormField';
 import CountryCodePrefix from '../components/CountryCodePrefix';
 import OtpInput from '../components/OtpInput';
 import { spacing, colors, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 /**
  * Collects the user's full name after successful OTP verification.
  * BUSINESS LOGIC UNCHANGED â€” UI only styled to match HTML mockup.
  */
 const NameOTPValidationScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { phone, language } = (route.params as any) || {};
@@ -155,8 +158,8 @@ const NameOTPValidationScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingBottom: 16, backgroundColor: colors.white },
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
+  scroll: { paddingHorizontal: 16, paddingBottom: 16, backgroundColor: colors.card },
 
   separator: { height: 1, backgroundColor: colors.greyLight, marginBottom: 16 },
 

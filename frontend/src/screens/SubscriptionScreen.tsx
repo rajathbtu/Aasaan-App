@@ -13,12 +13,14 @@ import { createSubscriptionPaymentOptions, verifySubscriptionPayment } from '../
 import { RazorpayWebPaymentOptions, RazorpayWebResponse } from '../api/razorpayWeb';
 import RazorpayWebView from '../components/RazorpayWebView';
 import { useAuth } from '../contexts/AuthContext';
-import { colors, spacing, radius, tints } from '../theme';
+import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces, ThemeTints } from '../theme';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
 import SafeBottomBanner from '../components/SafeBottomBanner';
 import InfoBanner from '../components/InfoBanner';
 import ActionButton from '../components/ActionButton';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 // Pricing config
 const PLAN_PRICING: Record<'basic' | 'pro', { priceInr: number; points: number }> = {
@@ -39,6 +41,7 @@ const VIOLET_BORDER = '#ddd6fe';
  * subscribe to a plan, but the screen is accessible for completeness.
  */
 const SubscriptionScreen: React.FC = () => {
+  const { colors, tints, styles } = useThemeStyles(createStyles);
   const { token, user, refreshUser } = useAuth();
   const navigation = useNavigation<any>();
   const { t } = useI18n();
@@ -402,7 +405,7 @@ const SubscriptionScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces, tints: ThemeTints) => StyleSheet.create({
   hero: {
     backgroundColor: colors.violetStrong,
     borderRadius: radius.xl,
@@ -463,7 +466,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   currentPlanCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.greyLight,
     borderRadius: radius.lg,
@@ -523,7 +526,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   planCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.greyLight,
@@ -641,7 +644,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   payPanel: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: VIOLET_BORDER,
     borderRadius: radius.lg,

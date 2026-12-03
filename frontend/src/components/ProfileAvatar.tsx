@@ -2,7 +2,9 @@ import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, spacing, borders } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { getOptimizedProfileImageUrl } from '../utils/profileImage';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type ProfileAvatarProps = {
   picUrl?: string | null;
@@ -23,6 +25,7 @@ const initialColors = [
 ];
 
 const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ picUrl, profileName, size = 48 ,containerStyle,}) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const initial = String(profileName).charAt(0).toUpperCase();
   const colorIndex = (initial.charCodeAt(0) || 0) % initialColors.length;
   const initialColor = initialColors[colorIndex];
@@ -44,7 +47,7 @@ const ProfileAvatar: React.FC<ProfileAvatarProps> = ({ picUrl, profileName, size
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   initial: {
     fontWeight: '700',
     color: colors.primary,

@@ -2,12 +2,15 @@ import React from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import Spinner from './Spinner';
 import { colors } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 type BlockingLoaderProps = {
   visible: boolean;
 };
 
 const BlockingLoader: React.FC<BlockingLoaderProps> = ({ visible }) => {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (!visible) return null;
 
   return (
@@ -27,12 +30,12 @@ const BlockingLoader: React.FC<BlockingLoaderProps> = ({ visible }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   overlay: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: colors.overlay,
   },
   loader: {
     width: 48,
@@ -40,7 +43,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     shadowColor: colors.black,
     shadowOpacity: 0.15,
     shadowRadius: 8,

@@ -5,10 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { createWorkRequest } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import Header from '../components/Header';
 import { useI18n } from '../i18n';
 import BottomCTA from '../components/BottomCTA';
 import ErrorBanner from '../components/ErrorBanner';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const REQUEST_TITLE_MAX_LENGTH = 80;
 
@@ -18,6 +20,7 @@ const REQUEST_TITLE_MAX_LENGTH = 80;
  * Upon submission the work request is created via the API.
  */
 const WorkRequestSelectTagsScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { serviceId, serviceName, serviceTags, selectedLocation } = (route.params as any) || {};
@@ -255,7 +258,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -321,7 +324,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.greyLight,
     borderRadius: radius.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   titleInput: {
     minHeight: 72,
@@ -365,7 +368,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.greyLight,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     margin: spacing.xs,
   },
   tagChipSelected: {
@@ -401,7 +404,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.md,
     padding: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.greyLight,
@@ -411,7 +414,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.sm,
     padding: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.greyLight,

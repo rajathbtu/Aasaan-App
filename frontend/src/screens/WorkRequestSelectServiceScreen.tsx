@@ -4,6 +4,7 @@ import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Image, Touchable
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { colors, spacing, radius, shadows, textStyles } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import Header from '../components/Header';
 import ErrorBanner from '../components/ErrorBanner';
 import type { Location } from '../components/LocationSearch';
@@ -13,11 +14,13 @@ import { useI18n } from '../i18n';
 import { useAuth } from '../contexts/AuthContext';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const RECENT_SERVICES_KEY = (userId: string) => `recent_services_${userId}`;
 const MAX_RECENT_SERVICES = 3;
 
 const WorkRequestSelectServiceScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const { t } = useI18n();
 
@@ -220,7 +223,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   // -- Hero --
   heroSection: {
     flexDirection: 'row',
@@ -317,7 +320,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.lg,

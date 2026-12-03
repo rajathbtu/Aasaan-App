@@ -8,16 +8,19 @@ import { RazorpayWebPaymentOptions, RazorpayWebResponse } from '../api/razorpayW
 import RazorpayWebView from '../components/RazorpayWebView';
 import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, radius } from '../theme';
+import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
 import InfoBanner from '../components/InfoBanner';
 import ActionButton from '../components/ActionButton';
 import WorkRequestCard from '../components/WorkRequestCard';
+import { useThemeStyles } from '../contexts/ThemeContext';
 
 const MONEY_PRICE_INR = 100;
 const CREDIT_COST = 100;
 
 const BoostRequestScreen: React.FC = () => {
+  const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { request } = (route.params as any) || {};
@@ -285,7 +288,7 @@ const BoostRequestScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleSheet.create({
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
@@ -321,7 +324,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
   },
   optionCardSelected: {
     borderColor: colors.primary,
