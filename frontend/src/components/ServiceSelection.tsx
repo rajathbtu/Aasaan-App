@@ -81,18 +81,22 @@ type ServiceCategoryGridProps = {
   servicesByCategory: Record<string, Service[]>;
   selectedIds?: string[];
   onServicePress: (service: Service) => void;
+  onCategoryLayout?: (category: string, y: number) => void;
 };
 
 export const ServiceCategoryGrid: React.FC<ServiceCategoryGridProps> = ({
   servicesByCategory,
   selectedIds = [],
   onServicePress,
+  onCategoryLayout,
 }) => {
   const { colors, styles } = useThemeStyles(createStyles);
   return (
   <>
     {Object.keys(servicesByCategory).map(category => (
-      <View key={category} style={styles.categorySection}>
+      <View key={category}
+        style={styles.categorySection}
+        onLayout={(event) => onCategoryLayout?.(category, event.nativeEvent.layout.y)}>
         <View style={styles.categoryHeading}>
           <View style={styles.categoryMarker} />
           <Text style={styles.categoryTitle}>{category}</Text>

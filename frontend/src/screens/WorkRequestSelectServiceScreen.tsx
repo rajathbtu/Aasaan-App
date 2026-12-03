@@ -28,6 +28,9 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   const { services, query, setQuery, filtered, servicesError, refreshInBackground } = useServiceCatalog(userId);
   const serviceSelectionScrollViewRef = useRef<ScrollViewInstance>(null);
   const serviceSearchInputRef = useRef<TextInputInstance>(null);
+  const categoryPositions = useRef<Record<string, number>>({});
+  const [allServicesOffset, setAllServicesOffset] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const { targetScrollY: searchBarScrollOffset,
     isPastBoundary: showHeaderSearch,
     onTargetLayout: onSearchBarLayout, onScroll,
@@ -97,8 +100,17 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
     requestAnimationFrame(() => serviceSearchInputRef.current?.focus());
   };
 
+  const scrollToCategory = (category: string) => {
+    setSelectedCategory(category);
+    serviceSelectionScrollViewRef.current?.scrollTo({
+      y: category === 'all' ? allServicesOffset : allServicesOffset + (categoryPositions.current[category] ?? 0),
+      animated: true,
+    });
+  };
+
   const savedLocationName = savedLocation?.description;
   const hasData = services && services.length > 0;
+  const categories = Object.keys(filtered);
 
   const placeholderTexts = [
     t('createRequest.selectService.searchPlaceholder'),
@@ -168,6 +180,34 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
             />
           </View>
 
+          {hasData && categories.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryChips}>
+              <TouchableOpacity
+                style={[styles.categoryChip, selectedCategory === 'all' && styles.categoryChipSelected]}
+                onPress={() => scrollToCategory('all')}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selectedCategory === 'all' }}>
+                <Ionicons name="grid-outline" size={16} color={selectedCategory === 'all' ? colors.primary : colors.dark} />
+                <Text style={[styles.categoryChipText, selectedCategory === 'all' && styles.categoryChipTextSelected]}>All</Text>
+              </TouchableOpacity>
+              {categories.map((category) => {
+                const isSelected = selectedCategory === category;
+                const icon = 'apps-outline';
+                return (
+                  <TouchableOpacity
+                    key={category}
+                    style={[styles.categoryChip, isSelected && styles.categoryChipSelected]}
+                    onPress={() => scrollToCategory(category)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}>
+                    {/* <Ionicons name={icon} size={16} color={isSelected ? colors.primary : colors.dark} /> */}
+                    <Text style={[styles.categoryChipText, isSelected && styles.categoryChipTextSelected]}>{category}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
+
           {!hasData && (
             <View style={styles.loadingState}>
               <ActivityIndicator color={colors.primary} />
@@ -189,9 +229,13 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
 
           {/* All Services */}
           {hasData && (
-            <View style={styles.section}>
+            <View style={styles.section} onLayout={(event) => setAllServicesOffset(event.nativeEvent.layout.y)}>
               {query.trim() === '' && <Text style={styles.sectionTitle}>{t('createRequest.selectService.allServices')}</Text>}
-              <ServiceCategoryGrid servicesByCategory={filtered} onServicePress={handleServicePress} />
+              <ServiceCategoryGrid
+                servicesByCategory={filtered}
+                onServicePress={handleServicePress}
+                onCategoryLayout={(category, y) => { categoryPositions.current[category] = y; }}
+              />
             </View>
           )}
 
@@ -257,6 +301,35 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
     paddingHorizontal: spacing.lg,
     marginTop: spacing.xs,
     marginBottom: spacing.lg,
+  },
+  categoryChips: {
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
+    paddingBottom: spacing.lg,
+  },
+  categoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.greyLight,
+    backgroundColor: colors.surface,
+  },
+  categoryChipSelected: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primaryBorder,
+  },
+  categoryChipText: {
+    color: colors.dark,
+    fontSize: 13,
+    fontFamily: 'Google Sans Flex',
+  },
+  categoryChipTextSelected: {
+    color: colors.primary,
+    fontFamily: 'Google Sans Flex-SemiBold',
   },
   headerSearchButton: {
     width: 38,
