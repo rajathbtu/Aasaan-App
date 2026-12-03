@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch, Platform } from 'react-native';
+import { Appearance, View, Text, TouchableOpacity, StyleSheet, ScrollView, Switch, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation, useNavigationState } from '@react-navigation/native';
@@ -101,6 +101,10 @@ const ProfileScreen: React.FC = () => {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isPhotoSourcePickerVisible, setIsPhotoSourcePickerVisible] = useState(false);
   const [activeSelector, setActiveSelector] = useState<ProfileSelector | null>(null);
+
+  useEffect(() => {
+    Appearance.setColorScheme(darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   useEffect(() => {
     // If user object updates (after save), sync pending state

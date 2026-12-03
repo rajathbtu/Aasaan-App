@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Modal, ScrollView } from 'react-native';
+import { View, TextInput, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Modal, ScrollView, useColorScheme } from 'react-native';
 import MapView, { PROVIDER_GOOGLE, type MapViewType, type Region } from './AppMapView';
 import { Ionicons } from '@expo/vector-icons';
 import locationMarkerIcon from '../../assets/location_marker.png';
@@ -60,6 +60,7 @@ const LocationSearch: React.FC<Props> = ({
   serviceAreaRadiusKm = DEFAULT_SERVICE_AREA_RADIUS_KM,
 }) => {
   const { t } = useI18n();
+  const colorScheme = useColorScheme();
   const { user } = useAuth();
   const { showToast } = useToast();
   const savedLocationsCacheKey = user?.id ? offlineCacheKey('saved-locations', user.id) : null;
@@ -420,6 +421,7 @@ const LocationSearch: React.FC<Props> = ({
               <MapView
                 ref={(ref) => { mapRef.current = ref; }}
                 provider={PROVIDER_GOOGLE}
+                userInterfaceStyle={colorScheme === 'dark' ? 'dark' : 'light'}
                 style={styles.map}
                 initialRegion={mapRegion || DEFAULT_LOCATION}
                 serviceArea={isServiceArea && mapRegion ? {
