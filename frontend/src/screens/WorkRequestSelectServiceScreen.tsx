@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Image, TouchableOpacity, TextInput, type ScrollViewInstance, type TextInputInstance,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,12 +12,9 @@ import { Service, ServiceCard, ServiceCategoryGrid, useServiceCatalog } from '..
 import ServicesSearchBar from '../components/ServicesSearchBar';
 import { useI18n } from '../i18n';
 import { useAuth } from '../contexts/AuthContext';
-import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
+import { offlineCacheKey, readOfflineCache } from '../utils/offlineCache';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
 import { useThemeStyles } from '../contexts/ThemeContext';
-
-const RECENT_SERVICES_KEY = (userId: string) => `recent_services_${userId}`;
-const MAX_RECENT_SERVICES = 3;
 
 const WorkRequestSelectServiceScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
@@ -25,7 +22,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   const { t } = useI18n();
 
   const userId = useAuth()?.user?.id;
-  const { services, query, setQuery, filtered, servicesError, refreshInBackground } = useServiceCatalog(userId);
+  const { services, popularServices, query, setQuery, filtered, servicesError, refreshInBackground } = useServiceCatalog(userId);
   const serviceSelectionScrollViewRef = useRef<ScrollViewInstance>(null);
   const serviceSearchInputRef = useRef<TextInputInstance>(null);
   const categoryPositions = useRef<Record<string, number>>({});
@@ -35,7 +32,6 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
     isPastBoundary: showHeaderSearch,
     onTargetLayout: onSearchBarLayout, onScroll,
   } = useScrolledPastBoundary();
-  const [recentServices, setRecentServices] = useState<Service[]>([]);
   const [savedLocation, setSavedLocation] = useState<Location | null>(null);
 
   useFocusEffect(useCallback(() => {
@@ -53,32 +49,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
     };
   }, [userId]));
 
-  useEffect(() => {
-    // Load recently used services for the user
-    (async () => {
-      try {
-        if (userId) {
-          const recent = await readOfflineCache<Service[]>(RECENT_SERVICES_KEY(userId));
-          if (recent) setRecentServices(recent);
-        }
-      } catch {
-        // Handle error silently
-      }
-    })();
-  }, [userId]);
-
-  const updateRecentServices = async (service: Service) => {
-    try {
-      const updatedRecent = [service, ...recentServices.filter((s) => s.id !== service.id)].slice(0, MAX_RECENT_SERVICES);
-      setRecentServices(updatedRecent);
-      if (userId) await writeOfflineCache(RECENT_SERVICES_KEY(userId), updatedRecent);
-    } catch {
-      // Handle error silently
-    }
-  };
-
   const handleServicePress = (service: Service) => {
-    updateRecentServices(service);
     const serviceParams = { serviceId: service.id, serviceName: service.name, serviceTags: service.tags || [], mode: 'requestcreation' };
     if (savedLocation && Number.isFinite(savedLocation.lat) && Number.isFinite(savedLocation.lng)) {
       navigation.navigate('WorkRequestSelectTags', { ...serviceParams, selectedLocation: savedLocation });
@@ -215,14 +186,16 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
             </View>
           )}
 
-          {/* Recently Used */}
-          {hasData && query.trim() === '' && recentServices.length > 0 && (
+          {/* Popular Services */}
+          {hasData && query.trim() === '' && popularServices.length > 0 && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { marginBottom: spacing.lg }]}>
-                {t('createRequest.selectService.recentlyUsed')}
+                {t('createRequest.selectService.popularServices')}
               </Text>
               <View style={styles.gridRow}>
-                {recentServices.map((svc) => <ServiceCard key={svc.id} service={svc} onPress={() => handleServicePress(svc)} />)}
+                {popularServices.map((service) => (
+                  <ServiceCard key={service.id} service={service} onPress={() => handleServicePress(service)} />
+                ))}
               </View>
             </View>
           )}

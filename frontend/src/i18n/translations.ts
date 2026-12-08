@@ -329,7 +329,7 @@ export const translations = {
         searchPlaceholder: 'Search for services...',
         searchPlaceholder1: 'Start typing.. "Maid"',
         searchPlaceholder2: 'Try "Electrician"',
-        recentlyUsed: 'Recently Used',
+        popularServices: 'Popular Services',
         allServices: 'All Services',
       },
       addDetails: {
@@ -712,7 +712,7 @@ export const translations = {
         title: 'Get your work done!',
         subtitle: 'Select type of work',
         searchPlaceholder: 'Search for services...',
-        recentlyUsed: 'Recently Used',
+        popularServices: 'लोकप्रिय सेवाएँ',
         allServices: 'All Services',
       },
       addDetails: {
@@ -875,7 +875,7 @@ export const translations = {
         title: 'Get your work done!',
         subtitle: 'Select type of work',
         searchPlaceholder: 'Search for services...',
-        recentlyUsed: 'Recently Used',
+        popularServices: 'લોકપ્રિય સેવાઓ',
         allServices: 'All Services',
       },
       addDetails: {
@@ -1036,7 +1036,7 @@ export const translations = {
         title: 'Get your work done!',
         subtitle: 'Select type of work',
         searchPlaceholder: 'Search for services...',
-        recentlyUsed: 'Recently Used',
+        popularServices: 'लोकप्रिय सेवा',
         allServices: 'All Services',
       },
       addDetails: {

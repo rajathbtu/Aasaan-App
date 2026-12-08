@@ -20,20 +20,28 @@ export type Service = {
 
 export const useServiceCatalog = (userId: string | null | undefined, animateRefresh = false) => {
   const [services, setServices] = useState<Service[] | null>(null);
+  const [popularServices, setPopularServices] = useState<Service[]>([]);
   const [query, setQuery] = useState('');
   const [servicesError, setServicesError] = useState<unknown | null>(null);
   const servicesCacheKey = userId ? offlineCacheKey('services', userId) : null;
+  const popularServicesCacheKey = userId ? offlineCacheKey('popular-services', userId) : null;
 
   const refreshInBackground = async () => {
     try {
       const data = await getServices();
-      const incoming = data.services as Service[];
-      const changed = JSON.stringify(services || []) !== JSON.stringify(incoming);
-      if (changed) {
+      const incoming: Service[] = data.services;
+      const incomingPopular: Service[] = data.popularServices ?? [];
+      const servicesChanged = JSON.stringify(services || []) !== JSON.stringify(incoming);
+      const popularServicesChanged = JSON.stringify(popularServices) !== JSON.stringify(incomingPopular);
+      if (servicesChanged || popularServicesChanged) {
         if (animateRefresh) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      }
+      if (servicesChanged) {
         setServices(incoming);
         if (servicesCacheKey) await writeOfflineCache(servicesCacheKey, incoming);
       }
+      setPopularServices(incomingPopular);
+      if (popularServicesCacheKey) await writeOfflineCache(popularServicesCacheKey, incomingPopular);
       setServicesError(null);
     } catch (error) {
       setServicesError(error);
@@ -46,9 +54,13 @@ export const useServiceCatalog = (userId: string | null | undefined, animateRefr
         const cached = await readOfflineCache<Service[]>(servicesCacheKey);
         if (cached) setServices(cached);
       }
+      if (popularServicesCacheKey) {
+        const cached = await readOfflineCache<Service[]>(popularServicesCacheKey);
+        if (cached) setPopularServices(cached);
+      }
       refreshInBackground();
     })();
-  }, [servicesCacheKey]);
+  }, [servicesCacheKey, popularServicesCacheKey]);
 
   const grouped = useMemo(() => {
     const map: Record<string, Service[]> = {};
@@ -74,7 +86,7 @@ export const useServiceCatalog = (userId: string | null | undefined, animateRefr
     return map;
   }, [grouped, query]);
 
-  return { services, query, setQuery, filtered, servicesError, refreshInBackground };
+  return { services, popularServices, query, setQuery, filtered, servicesError, refreshInBackground };
 };
 
 type ServiceCategoryGridProps = {

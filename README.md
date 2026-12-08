@@ -226,6 +226,8 @@ DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/aasaan?schema=public"
 PORT=3000
 ```
 
+The ordered popular service IDs are maintained in `backend/src/config/popularServices.ts`.
+
 Then create the database and apply migrations:
 
 ```bash

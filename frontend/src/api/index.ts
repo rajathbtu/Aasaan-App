@@ -267,12 +267,26 @@ export async function markAllNotificationsRead(token: string) {
   return res.data;
 }
 
+type ServiceCatalogItem = {
+  id: string;
+  name: string;
+  category: string;
+  alias: string[];
+  tags: string[];
+  icon?: string;
+  color?: string;
+};
+
 /**
  * Fetch available services.
  */
 export async function getServices() {
   const res = await api.get('/services');
-  return res.data as { services: Array<{ id: string; name: string; category: string; alias: string[]; tags: string[] }>; updatedAt: string };
+  return res.data as {
+    services: ServiceCatalogItem[];
+    popularServices?: ServiceCatalogItem[];
+    updatedAt: string;
+  };
 }
 
 /**
