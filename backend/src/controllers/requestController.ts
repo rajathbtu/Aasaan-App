@@ -3,6 +3,7 @@ import prisma from '../utils/prisma';
 import { areValidTags } from '../utils/validation';
 import { pushNotification } from '../models/dataStore';
 import { getReqLang, t, notifyUser } from '../utils/i18n';
+import { getServiceIconUrl } from '../utils/imagekit';
 import { getServices } from '../utils/serviceCache';
 
 const pAny: any = prisma;
@@ -25,6 +26,7 @@ export interface FullWorkRequest {
   userId: string;
   service: string;
   serviceName?: string;
+  serviceIconUrl?: string | null;
   locationName?: string;
   locationLat?: number;
   locationLng?: number;
@@ -41,7 +43,10 @@ export interface FullWorkRequest {
 async function getServiceMap(serviceIds: string[]): Promise<Map<string, any>> {
   if (!serviceIds.length || !pAny.service?.findMany) return new Map();
   const services = await getServices();
-  const serviceMap = new Map(services.map((service) => [service.id, service]));
+  const serviceMap = new Map(services.map((service) => [service.id, {
+    ...service,
+    iconUrl: getServiceIconUrl(service.id),
+  }]));
   return new Map(serviceIds.map((id) => [id, serviceMap.get(id)]));
 }
 
@@ -111,6 +116,7 @@ async function buildFullWorkRequest(id: string, existingRequest?: any): Promise<
     ...(wr as any),
     acceptedProviders: acceptedWithDetails,
     serviceName: serviceMap.get((wr as any).service)?.name || (wr as any).service,
+    serviceIconUrl: serviceMap.get((wr as any).service)?.iconUrl || null,
   } as FullWorkRequest;
 }
 
@@ -172,7 +178,7 @@ export async function create(req: Request, res: Response): Promise<void> {
     res.status(201).json({
       ...wr,
       serviceName: serviceDetails?.name || service,
-      serviceIcon: serviceDetails?.icon || null,
+      serviceIconUrl: serviceDetails?.iconUrl || null,
       serviceColor: serviceDetails?.color || null,
     });
   } catch { res.status(500).json({ message: t(lang, 'request.createFailed') }); }
@@ -231,7 +237,7 @@ export async function list(req: Request, res: Response): Promise<void> {
         return {
           ...request,
           serviceName: service?.name || request.service,
-          serviceIcon: service?.icon || null,
+          serviceIconUrl: service?.iconUrl || null,
           serviceColor: service?.color || null,
           responseCount: responseCountsMap.get(request.id) || 0,
         };
@@ -275,7 +281,7 @@ export async function list(req: Request, res: Response): Promise<void> {
         return {
           ...request,
           serviceName: service?.name || request.service,
-          serviceIcon: service?.icon || null,
+          serviceIconUrl: service?.iconUrl || null,
           serviceColor: service?.color || null,
           endUserName: endUser.name,
           endUserPicUrl: endUser.picModeration === 'approved' ? endUser.picUrl : null,
@@ -324,7 +330,6 @@ export async function list(req: Request, res: Response): Promise<void> {
       const relevantRequests = (await prisma.$queryRaw`
         SELECT wr.*,
                s.name AS service_name,
-               s.icon AS service_icon,
                s.color AS service_color,
                wr."locationName" AS location_name,
                wr."locationLat" AS location_lat,
@@ -355,7 +360,6 @@ export async function list(req: Request, res: Response): Promise<void> {
         const {
           accepted_by_provider,
           service_name,
-          service_icon,
           service_color,
           location_name,
           location_lat,
@@ -370,7 +374,7 @@ export async function list(req: Request, res: Response): Promise<void> {
           ...rest,
           acceptedByProvider: !!accepted_by_provider,
           serviceName: service_name || null,
-          serviceIcon: service_icon || null,
+          serviceIconUrl: getServiceIconUrl(request.service),
           serviceColor: service_color || null,
           locationName: location_name || null,
           locationLat: location_lat || null,

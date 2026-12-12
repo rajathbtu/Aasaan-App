@@ -273,7 +273,7 @@ type ServiceCatalogItem = {
   category: string;
   alias: string[];
   tags: string[];
-  icon?: string;
+  iconUrl?: string | null;
   color?: string;
 };
 

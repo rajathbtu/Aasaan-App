@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from 'crypto';
 
 const IMAGEKIT_API_URL = 'https://api.imagekit.io/v1';
 const PROFILE_IMAGE_FOLDER = 'profile-pictures';
+const SERVICE_ICON_FOLDER = 'service-icons';
 const PROFILE_IMAGE_MAX_BYTES_DEFAULT = 20 * 1024 * 1024;
 const PROFILE_IMAGE_TRANSFORMATION = JSON.stringify({
   pre: 'w-100,h-100,c-maintain_ratio,q-80',
@@ -12,6 +13,21 @@ interface ImageKitConfig {
   publicKey: string;
   urlEndpoint: string;
   maxBytes: number;
+}
+
+export function getServiceIconUrl(serviceId: string): string | null {
+  const endpoint = process.env.IMAGEKIT_URL_ENDPOINT?.trim();
+  if (!endpoint || !serviceId) return null;
+
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== 'https:' || url.search || url.hash) return null;
+    const basePath = url.pathname.replace(/\/+$/, '');
+    url.pathname = `${basePath}/${SERVICE_ICON_FOLDER}/${encodeURIComponent(serviceId)}.png`;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }
 
 export interface ImageKitUploadAuthorization {

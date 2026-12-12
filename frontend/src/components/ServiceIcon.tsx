@@ -1,9 +1,6 @@
-import React from 'react';
-import { StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import { Image, StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
 
-/** Fallbacks used when a service has no (or an invalid) icon/colour. */
-const FALLBACK_ICON = 'construct';
 const FALLBACK_COLOR = '#607D8B';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -29,31 +26,35 @@ export const hexWithAlpha = (hex: string, alpha: number): string => {
 };
 
 type ServiceIconProps = {
-  /** Ionicons glyph name (e.g. from the services master CSV). */
-  icon?: string;
-  /** Base colour of the glyph, also used to derive the tinted background. */
+  /** Public ImageKit URL for the service icon. */
+  iconUrl?: string | null;
+  /** Base colour used to derive the tinted background. */
   color?: string;
   /** Diameter of the tinted circle. */
   circleSize?: number;
-  /** Size of the glyph inside the circle. */
+  /** Size of the image inside the circle. */
   iconSize?: number;
   /** Optional extra styles for the circular chip wrapper. */
   style?: StyleProp<ViewStyle>;
 };
 
 /**
- * Renders a service icon inside a soft tinted circular chip, using the
- * service's own colour from the services master. Falls back to a neutral
- * wrench/construct glyph when the icon or colour is missing/invalid.
+ * Renders a remote service image inside a soft tinted circular chip.
  */
 const ServiceIcon: React.FC<ServiceIconProps> = ({
-  icon,
+  iconUrl,
   color,
   circleSize = 48,
   iconSize = 24,
   style,
 }) => {
+  const [hasError, setHasError] = useState(false);
   const tint = color && HEX_COLOR_RE.test(color) ? color : FALLBACK_COLOR;
+
+  useEffect(() => {
+    setHasError(false);
+  }, [iconUrl]);
+
   return (
     <View
       style={[
@@ -64,17 +65,16 @@ const ServiceIcon: React.FC<ServiceIconProps> = ({
           borderRadius: circleSize / 2,
           backgroundColor: hexWithAlpha(tint, 0.1),
           borderColor: hexWithAlpha(tint, 0.4),
-          borderWidth: 0.5,
+          borderWidth: 0.3,
           marginBottom: 10,
         },
         style,
       ]}
     >
-      <Ionicons
-        name={(icon || FALLBACK_ICON) as keyof typeof Ionicons.glyphMap}
-        size={iconSize}
-        color={tint}
-      />
+      {iconUrl && !hasError && (
+        <Image source={{ uri: iconUrl }} style={{ width: iconSize, height: iconSize }} resizeMode="contain"
+          onError={() => setHasError(true)} />
+      )}
     </View>
   );
 };

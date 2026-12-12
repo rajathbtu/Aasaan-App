@@ -7,7 +7,6 @@ export interface CachedService {
   category: string;
   alias: string[];
   tags: string[];
-  icon: string;
   color: string;
 }
 

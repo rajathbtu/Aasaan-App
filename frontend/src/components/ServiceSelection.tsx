@@ -14,7 +14,7 @@ export type Service = {
   category: string;
   alias?: string[];
   tags?: string[];
-  icon?: string;
+  iconUrl?: string | null;
   color?: string;
 };
 
@@ -147,7 +147,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service, selected = fa
         <Ionicons name="checkmark" size={13} color={colors.white} />
       </View>
     )}
-    <ServiceIcon icon={service.icon} color={service.color} circleSize={72} iconSize={34} />
+    <ServiceIcon iconUrl={service.iconUrl} color={service.color} circleSize={72} iconSize={84} />
     <Text style={[styles.serviceName, selected && styles.serviceNameSelected]} numberOfLines={2}>
       {service.name}
     </Text>

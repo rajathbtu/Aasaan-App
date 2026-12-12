@@ -1,0 +1,1 @@
+ALTER TABLE "public"."Service" DROP COLUMN "icon";

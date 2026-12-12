@@ -68,7 +68,7 @@ const WorkRequestDetailsScreen: React.FC = () => {
             ...currentRequest,
             ...data,
             serviceName: data.serviceName || currentRequest?.serviceName,
-            serviceIcon: data.serviceIcon || currentRequest?.serviceIcon,
+            serviceIconUrl: data.serviceIconUrl || currentRequest?.serviceIconUrl,
             serviceColor: data.serviceColor || currentRequest?.serviceColor,
           }));
         }

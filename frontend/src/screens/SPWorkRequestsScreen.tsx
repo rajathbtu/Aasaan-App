@@ -503,7 +503,7 @@ const SPWorkRequestsScreen: React.FC = () => {
         {/* Service label and time/distance */}
         <View style={styles.cardHeader}>
           <ServiceIcon
-            icon={item.serviceIcon}
+            iconUrl={item.serviceIconUrl}
             color={item.serviceColor}
             circleSize={28}
             iconSize={20}

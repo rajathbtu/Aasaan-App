@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { popularServiceIds } from '../config/popularServices';
 import { getReqLang, t } from '../utils/i18n';
+import { getServiceIconUrl } from '../utils/imagekit';
 import type { CachedService } from '../utils/serviceCache';
 import { getServices } from '../utils/serviceCache';
 
@@ -15,7 +16,10 @@ function getPopularServices(services: CachedService[]): CachedService[] {
 
 export async function listServices(req: Request, res: Response) {
   try {
-    const items = await getServices();
+    const items = (await getServices()).map((service) => ({
+      ...service,
+      iconUrl: getServiceIconUrl(service.id),
+    }));
     res.json({
       services: items,
       popularServices: getPopularServices(items),

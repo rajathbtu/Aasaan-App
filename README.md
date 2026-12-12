@@ -368,6 +368,12 @@ allowlisted moderator approves them. ImageKit URLs themselves are public to
 anyone who has the URL. The client-side size check is backed by the signed
 ImageKit Upload API v2 policy; v2 is currently documented as beta.
 
+Service icons are delivered from ImageKit at stable paths of the form
+`service-icons/{serviceId}.png`. 
+To update icons without an app release, just replace the image at the same path , and invalidate ImageKit's CDN cache when needed.
+Service icons are not bundled in the app; if a remote image is unavailable,
+the app shows the tinted icon circle without an image.
+
 ---
 
 ## Command Reference

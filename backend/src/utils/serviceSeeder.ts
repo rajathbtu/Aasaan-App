@@ -8,7 +8,6 @@ export type DefaultService = {
   category: string;
   alias: string[];
   tags: string[];
-  icon: string;
   color: string;
 };
 
@@ -80,7 +79,6 @@ const readDefaultServices = (): DefaultService[] => {
       category: record.Category_name || record.Category || '',
       alias: splitList(record.Alias),
       tags: splitList(record.Tags),
-      icon: record.Icon || 'construct',
       color: record.Icon_color || '#4CAF50',
     };
   });
