@@ -108,7 +108,7 @@ const Header: React.FC<HeaderProps> = ({
                     containerStyle={styles.profileAvatarContainer}
                   />
                 ) : (
-                  <Ionicons name="person-circle-outline" size={24} color={colors.dark} />
+                  <Ionicons name="person-outline" size={22} color={colors.dark} />
                 )}
                 
               </TouchableOpacity>
@@ -144,8 +144,8 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
   safeArea: {
     backgroundColor: colors.card,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.greyLight,
-    ...shadows.md,
+    borderBottomColor: colors.grey,
+    // ...shadows.md,
   },
   headerRow: {
     flexDirection: 'row',

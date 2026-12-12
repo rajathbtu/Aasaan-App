@@ -434,18 +434,6 @@ const ProfileScreen: React.FC = () => {
             }}/>
 
           <ProfileField
-            title={t('profile.languageLabel')}
-            titleIcon="language-outline"
-            fieldType="textfield"
-            value={getLanguageDisplay(user?.language || lang || 'en')}
-            fieldEditIcon="pencil"
-            onPress={() =>
-              navigation.navigate('LanguageSelection', {
-                preferred: user?.language || lang,
-                mode: 'edit',
-              })} />
-
-          <ProfileField
             title={t('roleSelect.title')}
             titleIcon="people-outline"
             fieldType="textfield"
@@ -548,6 +536,19 @@ const ProfileScreen: React.FC = () => {
 
         {/* Additional Settings */}
         <ProfileRowsCardLayout title={t('profile.additionalSettings')}>
+          
+          <ProfileField
+            title={t('profile.languageLabel')}
+            titleIcon="language-outline"
+            fieldType="textfield"
+            value={getLanguageDisplay(user?.language || lang || 'en')}
+            fieldEditIcon="pencil"
+            onPress={() =>
+              navigation.navigate('LanguageSelection', {
+                preferred: user?.language || lang,
+                mode: 'edit',
+              })} />
+
           <ProfileField
             title={t('profile.darkMode')}
             titleIcon="moon-outline"
@@ -749,9 +750,9 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
     marginBottom: spacing.xs,
   },
   serviceChipTextWhite: {
-    color: colors.dark,
+    color: colors.secondary,
     fontFamily: 'Google Sans Flex-SemiBold', 
-    fontSize: 14, 
+    fontSize: 13, 
   },
   profileFieldValue: {
     color: colors.grey,

@@ -756,7 +756,6 @@ const SPWorkRequestsScreen: React.FC = () => {
         showProfileButton={true}
         keepTitleCenterAligned={true}
         titleStyle={textStyles.brandLogo}/>
-      <View style={{ height: spacing.sm }} />
       <View style={styles.container}>
         <FlatList
           ref={listRef}
@@ -869,7 +868,7 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
   },
   stickyControls: {
     position: 'absolute',
-    top: -spacing.sm,
+    top: 0,
     left: 0,
     right: 0,
     minHeight: 32,

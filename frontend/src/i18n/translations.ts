@@ -105,7 +105,7 @@ export const translations = {
       changeRoleNote: 'You can change your role anytime from your Profile',
     },
     profile: {
-      header: 'Update your Profile',
+      header: 'Your Profile',
       changePhotoTitle: 'Change Photo',
       changePhotoDesc: 'Choose a photo source',
       takePhoto: 'Take a photo',

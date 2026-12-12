@@ -162,12 +162,9 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
   categoryTitle: { fontSize: 16, fontWeight: '700', color: colors.dark },
   gridRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start', columnGap: spacing.lg },
   serviceCard: {
-    ...surfaces.tile,
     width: '30%',
-    marginBottom: 10,
     paddingHorizontal: spacing.xs,
-    paddingTop: 12,
-    paddingBottom: 8,
+    paddingVertical: 5,
     alignItems: 'center',
     justifyContent: 'flex-start',
   },

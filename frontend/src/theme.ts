@@ -227,9 +227,9 @@ export function getSurfaces(colors: ThemeColors) {
     tile: {
       backgroundColor: colors.card,
       borderRadius: radius.xl + 2,
-      borderWidth: 1,
-      borderColor: colors.greyLight,
-      ...shadows.md,
+      borderWidth: 0.1,
+      borderColor: colors.grey,
+      // ...shadows.md,
     },
     /** Input/search field surface: pill-ish radius, soft lift. */
     field: {
