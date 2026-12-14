@@ -62,15 +62,14 @@ const ServiceIcon: React.FC<ServiceIconProps> = ({
         {
           width: circleSize,
           height: circleSize,
-          borderRadius: circleSize / 2,
-          backgroundColor: hexWithAlpha(tint, 0.1),
-          borderColor: hexWithAlpha(tint, 0.4),
+          borderRadius: circleSize / 2 -5,
+          backgroundColor: hexWithAlpha(tint, 0.15),
+          borderColor: hexWithAlpha(tint, 0.6),
           borderWidth: 0.3,
           marginBottom: 10,
         },
         style,
-      ]}
-    >
+      ]}>
       {iconUrl && !hasError && (
         <Image source={{ uri: iconUrl }} style={{ width: iconSize, height: iconSize }} resizeMode="contain"
           onError={() => setHasError(true)} />

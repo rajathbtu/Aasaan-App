@@ -35,6 +35,8 @@ const LocationSelectScreen: React.FC = () => {
   const serviceId = route.params?.serviceId as string | undefined;
   const serviceName = route.params?.serviceName as string | undefined;
   const serviceTags = (route.params?.serviceTags as string[] | undefined) || [];
+  const serviceIconUrl = route.params?.serviceIconUrl as string | undefined;
+  const serviceColor = route.params?.serviceColor as string | undefined;
 
   const initialLoc = isRequestCreationMode
     ? (route.params?.selectedLocation ?? null)
@@ -95,7 +97,14 @@ const LocationSelectScreen: React.FC = () => {
         });
         navigation.goBack();
       } else {
-        navigation.navigate('WorkRequestSelectTags', {serviceId, serviceName, serviceTags, selectedLocation, });
+        navigation.navigate('WorkRequestSelectTags', {
+          serviceId,
+          serviceName,
+          serviceTags,
+          serviceIconUrl,
+          serviceColor,
+          selectedLocation,
+        });
       }
       return;
     }

@@ -50,7 +50,14 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   }, [userId]));
 
   const handleServicePress = (service: Service) => {
-    const serviceParams = { serviceId: service.id, serviceName: service.name, serviceTags: service.tags || [], mode: 'requestcreation' };
+    const serviceParams = {
+      serviceId: service.id,
+      serviceName: service.name,
+      serviceTags: service.tags || [],
+      serviceIconUrl: service.iconUrl,
+      serviceColor: service.color,
+      mode: 'requestcreation',
+    };
     if (savedLocation && Number.isFinite(savedLocation.lat) && Number.isFinite(savedLocation.lng)) {
       navigation.navigate('WorkRequestSelectTags', { ...serviceParams, selectedLocation: savedLocation });
     } else {

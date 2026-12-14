@@ -2,7 +2,7 @@ export const popularServiceIds = [
   'maid',
   'cook',
   'plumber',
-  'home_cleaning',
   'electrician',
   'carpenter',
+  'mason_civil_work',
 ] as const;

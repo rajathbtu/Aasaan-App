@@ -70,8 +70,8 @@ const WorkRequestCard: React.FC<WorkRequestCardProps> = ({
         <ServiceIcon
           iconUrl={request.serviceIconUrl}
           color={request.serviceColor}
-          circleSize={40}
-          iconSize={20}
+          circleSize={60}
+          iconSize={54}
           style={styles.cardIcon}
         />
         <View style={styles.cardHeaderText}>

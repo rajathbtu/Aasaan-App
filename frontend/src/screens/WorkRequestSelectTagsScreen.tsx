@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { colors, spacing, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import Header from '../components/Header';
+import ServiceIcon from '../components/ServiceIcon';
 import { useI18n } from '../i18n';
 import BottomCTA from '../components/BottomCTA';
 import ErrorBanner from '../components/ErrorBanner';
@@ -23,7 +24,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { serviceId, serviceName, serviceTags, selectedLocation } = (route.params as any) || {};
+  const { serviceId, serviceName, serviceTags, serviceIconUrl, serviceColor, selectedLocation } = (route.params as any) || {};
   const service = { id: serviceId, name: serviceName, tags: (serviceTags || []) as string[] };
   const tagsPerRow = Math.ceil(service.tags.length / 3);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -113,13 +114,22 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
     <View style={styles.screen}>
       <Header title={ serviceName || t('createRequest.selectTags.title')} 
         subheader={t('createRequest.selectTags.headerSubTitle')}
-        showNotification={false} showBackButton={true} />
+        showNotification={false} showBackButton={true}
+        customRightComponent={
+          <ServiceIcon
+            iconUrl={serviceIconUrl}
+            // color={serviceColor}
+            circleSize={84}
+            iconSize={84}
+            style={{ marginBottom: 0, opacity: 0.8 }}
+          />
+        } />
 
       <ScrollView style={styles.flex} contentContainerStyle={styles.scrollContent}>
           <View style={styles.titleField}>
             <View style={styles.titleLabelRow}>
               <View style={styles.iconBadge}>
-                <Ionicons name="document-text-outline" size={15} color={colors.primary} />
+                <Ionicons name="chatbubble-outline" size={15} color={colors.primary} />
               </View>
               <Text style={styles.label}>{t('createRequest.selectTags.requestTitleLabel')}</Text>
               <Text style={styles.titleHint}>
@@ -158,7 +168,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
           {/* Section header with live selection count */}
           <View style={styles.sectionHeader}>
             <View style={styles.iconBadge}>
-              <Ionicons name="pricetags-outline" size={15} color={colors.primary} />
+              <Ionicons name="add-circle-outline" size={15} color={colors.primary} />
             </View>
             <Text style={styles.label}>{t('createRequest.selectTags.tagsTitle')}</Text>
             {selectedTags.length > 0 && (
@@ -205,6 +215,23 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
               <Text style={styles.noTagsText}>{t('createRequest.selectTags.noTagsAvailable')}</Text>
             </View>
           )}
+          <TouchableOpacity
+            style={styles.locationCard}
+            onPress={handleEditLocation}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.change')}>
+            <View style={styles.iconBadge}>
+              <Ionicons name="location-outline" size={15} color={colors.primary} />
+            </View>
+            <View style={styles.locationDetails}>
+              <Text style={styles.locationLabel}>{t('createRequest.addDetails.locationTitle')}</Text>
+              <Text style={styles.locationName} numberOfLines={2}>
+                {selectedLocation.name || selectedLocation.description}
+              </Text>
+            </View>
+            <Ionicons name="create-outline" size={20} color={colors.primary} />
+          </TouchableOpacity>
           
           <TouchableOpacity
             style={styles.consentCard}
@@ -227,23 +254,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
               accessibilityLabel={t('createRequest.selectTags.phoneConsent')}
             />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.locationCard}
-            onPress={handleEditLocation}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.change')}>
-            <View style={styles.iconBadge}>
-              <Ionicons name="location-outline" size={15} color={colors.primary} />
-            </View>
-            <View style={styles.locationDetails}>
-              <Text style={styles.locationLabel}>{t('createRequest.addDetails.locationTitle')}</Text>
-              <Text style={styles.locationName} numberOfLines={2}>
-                {selectedLocation.name || selectedLocation.description}
-              </Text>
-            </View>
-            <Ionicons name="create-outline" size={20} color={colors.primary} />
-          </TouchableOpacity>
+          
       </ScrollView>
 
       <ErrorBanner error={requestError} onRetry={handleConfirm} />
