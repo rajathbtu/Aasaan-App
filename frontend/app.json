@@ -55,11 +55,17 @@
       ],
       "expo-secure-store",
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Aasaan uses the microphone to understand your service request.",
+          "speechRecognitionPermission": "Aasaan uses speech recognition to understand your service request."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Allow Aasaan to select a profile photo.",
-          "cameraPermission": "Allow Aasaan to take a profile photo.",
-          "microphonePermission": false
+          "cameraPermission": "Allow Aasaan to take a profile photo."
         }
       ]
     ],

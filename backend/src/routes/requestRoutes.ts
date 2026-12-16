@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/authMiddleware';
 import { create, list, getById, accept, undoAccept, close, rateEndUser } from '../controllers/requestController';
+import { analyzeRequest } from '../controllers/workRequestAnalysisController';
 
 const router = Router();
 
 router.use(authenticate);
 
+router.post('/analyze', analyzeRequest);
 // Create a work request
 router.post('/', create);
 // List work requests relevant to the authenticated user

@@ -150,6 +150,16 @@ export async function createWorkRequest(
   return res.data;
 }
 
+export async function analyzeWorkRequest(
+  token: string,
+  description: string
+) {
+  const res = await api.post('/work-requests/analyze', { description }, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data as { serviceId: string; title: string; tags: string[] };
+}
+
 /**
  * List work requests relevant to the authenticated user.  End users see
  * their own requests and service providers see eligible requests.

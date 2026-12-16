@@ -37,6 +37,8 @@ const LocationSelectScreen: React.FC = () => {
   const serviceTags = (route.params?.serviceTags as string[] | undefined) || [];
   const serviceIconUrl = route.params?.serviceIconUrl as string | undefined;
   const serviceColor = route.params?.serviceColor as string | undefined;
+  const requestTitle = route.params?.requestTitle as string | undefined;
+  const selectedTags = (route.params?.selectedTags as string[] | undefined) || [];
 
   const initialLoc = isRequestCreationMode
     ? (route.params?.selectedLocation ?? null)
@@ -103,6 +105,8 @@ const LocationSelectScreen: React.FC = () => {
           serviceTags,
           serviceIconUrl,
           serviceColor,
+          requestTitle,
+          selectedTags,
           selectedLocation,
         });
       }

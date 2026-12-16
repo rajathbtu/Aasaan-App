@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch, TextInput } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,11 +24,15 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const { serviceId, serviceName, serviceTags, serviceIconUrl, serviceColor, selectedLocation } = (route.params as any) || {};
+  const { serviceId, serviceName, serviceTags, serviceIconUrl, serviceColor, selectedLocation, requestTitle: initialRequestTitle, selectedTags: initialSelectedTags } = (route.params as any) || {};
   const service = { id: serviceId, name: serviceName, tags: (serviceTags || []) as string[] };
   const tagsPerRow = Math.ceil(service.tags.length / 3);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [requestTitle, setRequestTitle] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    Array.isArray(initialSelectedTags)
+      ? initialSelectedTags.filter((tag: string) => typeof tag === 'string' && service.tags.includes(tag))
+      : []
+  );
+  const [requestTitle, setRequestTitle] = useState(typeof initialRequestTitle === 'string' ? initialRequestTitle : '');
   const [titleLimitReached, setTitleLimitReached] = useState(false);
   const [phoneConsent, setPhoneConsent] = useState(false);
   const { token } = useAuth();
@@ -37,6 +41,15 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
   const [requestError, setRequestError] = useState<unknown | null>(null);
   const titleCharacterCount = Array.from(requestTitle).length;
   const showTitleCount = REQUEST_TITLE_MAX_LENGTH - titleCharacterCount < 20;
+
+  useEffect(() => {
+    setRequestTitle(typeof initialRequestTitle === 'string' ? initialRequestTitle : '');
+    setSelectedTags(
+      Array.isArray(initialSelectedTags)
+        ? initialSelectedTags.filter((tag: string) => typeof tag === 'string' && service.tags.includes(tag))
+        : []
+    );
+  }, [initialRequestTitle, initialSelectedTags, serviceTags]);
 
   // Missing params/location fallback so the user is never stuck on this screen.
   let guardMessage: string | null = null;
@@ -77,6 +90,8 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
       serviceId,
       serviceName,
       serviceTags,
+      requestTitle,
+      selectedTags,
       selectedLocation,
       returnToTagsRouteKey: route.key,
     });

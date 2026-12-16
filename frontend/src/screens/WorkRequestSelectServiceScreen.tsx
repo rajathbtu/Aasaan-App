@@ -1,8 +1,9 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Image, TouchableOpacity, TextInput, type ScrollViewInstance, type TextInputInstance,
+import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Image, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, type ScrollViewInstance, type TextInputInstance,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { isAxiosError } from 'axios';
 import { colors, spacing, radius, shadows, textStyles } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import Header from '../components/Header';
@@ -10,8 +11,11 @@ import ErrorBanner from '../components/ErrorBanner';
 import type { Location } from '../components/LocationSearch';
 import { Service, ServiceCard, ServiceCategoryGrid, useServiceCatalog } from '../components/ServiceSelection';
 import ServicesSearchBar from '../components/ServicesSearchBar';
+import VoiceTranscription from '../components/VoiceTranscription';
 import { useI18n } from '../i18n';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
+import { analyzeWorkRequest } from '../api';
 import { offlineCacheKey, readOfflineCache } from '../utils/offlineCache';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
 import { useThemeStyles } from '../contexts/ThemeContext';
@@ -20,14 +24,17 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const { t } = useI18n();
+  const { showToast } = useToast();
 
-  const userId = useAuth()?.user?.id;
+  const { user, token } = useAuth();
+  const userId = user?.id;
   const { services, popularServices, query, setQuery, filtered, servicesError, refreshInBackground } = useServiceCatalog(userId);
   const serviceSelectionScrollViewRef = useRef<ScrollViewInstance>(null);
   const serviceSearchInputRef = useRef<TextInputInstance>(null);
   const categoryPositions = useRef<Record<string, number>>({});
   const [allServicesOffset, setAllServicesOffset] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [isAnalyzingTranscript, setIsAnalyzingTranscript] = useState(false);
   const { targetScrollY: searchBarScrollOffset,
     isPastBoundary: showHeaderSearch,
     onTargetLayout: onSearchBarLayout, onScroll,
@@ -49,7 +56,10 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
     };
   }, [userId]));
 
-  const handleServicePress = (service: Service) => {
+  const navigateToRequestDetails = useCallback((
+    service: Service,
+    prefill?: { requestTitle: string; selectedTags: string[] },
+  ) => {
     const serviceParams = {
       serviceId: service.id,
       serviceName: service.name,
@@ -57,13 +67,47 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
       serviceIconUrl: service.iconUrl,
       serviceColor: service.color,
       mode: 'requestcreation',
+      ...prefill,
     };
     if (savedLocation && Number.isFinite(savedLocation.lat) && Number.isFinite(savedLocation.lng)) {
       navigation.navigate('WorkRequestSelectTags', { ...serviceParams, selectedLocation: savedLocation });
     } else {
       navigation.navigate('LocationSelect', { ...serviceParams, selectedLocation: savedLocation });
     }
-  };
+  }, [navigation, savedLocation]);
+
+  const handleServicePress = (service: Service) => navigateToRequestDetails(service);
+
+  const analyzeDescription = useCallback(async (description: string) => {
+    if (!token || !services) {
+      showToast(t('createRequest.selectService.requestAnalysisFailed'));
+      return;
+    }
+
+    setIsAnalyzingTranscript(true);
+    try {
+      const suggestion = await analyzeWorkRequest(token, description);
+      const service = services.find((item) => item.id === suggestion.serviceId);
+      if (!service) {
+        showToast(t('createRequest.selectService.requestAnalysisFailed'));
+        return;
+      }
+      navigateToRequestDetails(service, {
+        requestTitle: suggestion.title,
+        selectedTags: suggestion.tags,
+      });
+    } catch (error) {
+      showToast(isAxiosError(error) && error.response?.status === 422
+        ? t('createRequest.selectService.requestAnalysisNoMatch')
+        : t('createRequest.selectService.requestAnalysisFailed'));
+    } finally {
+      setIsAnalyzingTranscript(false);
+    }
+  }, [navigateToRequestDetails, services, showToast, t, token]);
+
+  const handleTranscriptSubmit = useCallback((transcript: string) => {
+    void analyzeDescription(transcript);
+  }, [analyzeDescription]);
 
   const openLocationSelection = () => {
     navigation.navigate('LocationSelect', {
@@ -97,7 +141,9 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
   ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.light }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.light }}
+      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
       {/* Top bar */}
       <Header title="aasaanly" showNotification={true} showBackButton={false}
         belowHeaderContent={
@@ -243,7 +289,15 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
 
         </ScrollView>
       <ErrorBanner error={servicesError} onRetry={refreshInBackground} />
-    </View>
+      <View pointerEvents="box-none" style={styles.voiceFloating}>
+        <VoiceTranscription
+          disabled={!hasData || !token}
+          analyzing={isAnalyzingTranscript}
+          analyzingLabel={t('createRequest.selectService.requestAnalysisAnalyzing')}
+          onSubmitTranscript={handleTranscriptSubmit}
+        />
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -323,7 +377,14 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
 
   // -- Sections --
   scrollContent: {
-    paddingBottom: spacing.xl,
+    paddingBottom: 320,
+  },
+  voiceFloating: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: spacing.md,
+    zIndex: 10,
   },
   locationHeaderButton: {
     flexDirection: 'row',
