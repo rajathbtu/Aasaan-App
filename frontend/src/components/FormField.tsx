@@ -24,8 +24,8 @@ import { useThemeStyles } from '../contexts/ThemeContext';
  * reusing the exact same visual language as the profile screen.
  */
 export type FormFieldProps = {
-  icon: keyof typeof Ionicons.glyphMap; /** Icon shown to the left of the label. */
-  label: string;
+  icon?: keyof typeof Ionicons.glyphMap; /** Icon shown to the left of the label. */
+  label?: string;
   value: string;
   onChangeText?: (value: string) => void;
   placeholder?: string; /** `false` renders the value as static text — used for locked fields. */
@@ -59,10 +59,14 @@ const FormField: React.FC<FormFieldProps> = ({
   const { colors, styles } = useThemeStyles(createStyles);
   return (
     <View style={[styles.section, containerStyle]}>
-      <View style={styles.header}>
-        <Ionicons name={icon} size={16} color={colors.greyMuted} style={styles.headerIcon} />
-        <Text style={styles.label}>{label}</Text>
-      </View>
+      {icon || label ? (
+        <View style={styles.header}>
+          {icon ? (
+            <Ionicons name={icon} size={16} color={colors.greyMuted} style={styles.headerIcon} />
+          ) : null}
+          {label ? <Text style={styles.label}>{label}</Text> : null}
+        </View>
+      ) : null}
 
       <View style={styles.row}>
         {prefix ? <View style={styles.prefix}>{prefix}</View> : null}

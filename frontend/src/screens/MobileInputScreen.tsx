@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 
 import { checkUserRegistration, getTruecallerLoginStatus, sendOtp, startTruecallerLogin } from '../api';
@@ -31,10 +31,23 @@ import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { TRUECALLER_APP_KEY } from '../config';
 import { useThemeStyles } from '../contexts/ThemeContext';
 
-/**
- * Screen to collect the user's mobile number and send an OTP.
- * Business logic unchanged — only UI has been styled to match the mockups.
- */
+const TRUECALLER_WEB_VERIFY_OPTIONS = {
+  type: 'popup', // 'btmsheet' | 'popup'
+  partnerName: 'Aasaanly', // Free text: app/partner display name
+  lang: 'en', // Native SDK codes: en | hi | mr | te | ml | ur | pa | ta | bn | kn | sw | ar; URI support may differ
+  privacyUrl: 'https://aasaanly.com/privacy.html', 
+  termsUrl: 'https://aasaanly.com/terms.html', 
+  loginPrefix: 'continue', // Free text (e.g. 'continue', 'getstarted'); URI enum not documented
+  loginSuffix: 'login', // login, signup, loginsignup, register, signin, verifymobile
+  ctaPrefix: 'continuewith', // use, continuewith, proceedwith
+  ctaColor: colors.primary, // Hex color, e.g. '#00B878'
+  ctaTextColor: '#ffffff', // Hex color, e.g. '#ffffff'
+  btnShape: 'round', // 'round' | 'rect'
+  skipOption: 'manualdetails', // useanothernum, useanothermethod, manualdetails, later
+  ttl: '60000', // Time-to-live in milliseconds, passed as a string
+};
+
+/** Screen for starting OTP or Truecaller login with a mobile number. */
 const MobileInputScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
@@ -43,6 +56,7 @@ const MobileInputScreen: React.FC = () => {
   const { t } = useI18n(language);
   const { login } = useAuth();
   const [phone, setPhone] = useState('');
+  const hasPhoneNumber = phone.trim().length > 0;
   const [loading, setLoading] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -54,15 +68,24 @@ const MobileInputScreen: React.FC = () => {
   const [truecallerRequestId, setTruecallerRequestId] = useState<string | null>(null);
   const [truecallerStarted, setTruecallerStarted] = useState(false);
   const [truecallerInitializing, setTruecallerInitializing] = useState(false);
+  const truecallerInitializingRef = useRef(false);
 
-  const truecallerHtml = (requestId: string) => `
-    <!doctype html>
-    <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-    <body>
-      <script>
-        window.location.href = ${JSON.stringify(`truecallersdk://truesdk/web_verify?type=btmsheet&requestNonce=${requestId}&partnerKey=${TRUECALLER_APP_KEY}&partnerName=Aasaan&lang=en&privacyUrl=https%3A%2F%2Fwww.aasaanapp.in%2Fprivacy.html&termsUrl=https%3A%2F%2Fwww.aasaanapp.in%2Fterms.html&loginPrefix=continue&loginSuffix=login&ctaPrefix=continuewith&ctaColor=%232563eb&ctaTextColor=%23ffffff&btnShape=round&skipOption=useanothermethod&ttl=30000`)};
-      </script>
-    </body></html>`;
+  const truecallerHtml = (requestId: string) => {
+    const query = new URLSearchParams({
+      ...TRUECALLER_WEB_VERIFY_OPTIONS,
+      requestNonce: requestId,
+      partnerKey: TRUECALLER_APP_KEY,
+    });
+
+    return `
+      <!doctype html>
+      <html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+      <body>
+        <script>
+          window.location.href = ${JSON.stringify(`truecallersdk://truesdk/web_verify?${query.toString()}`)};
+        </script>
+      </body></html>`;
+  };
 
   const handleSendOtp = async () => {
     const trimmed = phone.trim();
@@ -118,15 +141,20 @@ const MobileInputScreen: React.FC = () => {
     setWebOpen(true);
   };
 
-  const initiateTruecallerLogin = async () => {
+  const initiateTruecallerLogin = async (showError = false) => {
+    if (truecallerInitializingRef.current) return;
+    truecallerInitializingRef.current = true;
     setTruecallerStarted(false);
     setTruecallerInitializing(true);
     try {
       const result = await startTruecallerLogin();
       setTruecallerRequestId(result.requestId);
-    } catch {
+    } catch (error: any) {
+      truecallerInitializingRef.current = false;
       setTruecallerInitializing(false);
-      // OTP remains available if the background Truecaller attempt cannot start.
+      if (showError) {
+        Alert.alert(t('common.error'), error?.message || 'Unable to start Truecaller login. Please try again.');
+      }
     }
   };
 
@@ -174,39 +202,45 @@ const MobileInputScreen: React.FC = () => {
           showNotification={false} 
           customRightComponent={
             <TouchableOpacity style={styles.langChip} activeOpacity={0.8} onPress={openLanguagePicker}>
-              <Icon name="globe" size={12} color={colors.dark} />
+              <Ionicons name="language-outline" size={16} color={colors.dark} />
               <Text style={styles.langChipText}>{getLanguageDisplay(language || 'en')}</Text>
-              <Icon name="chevron-down" size={10} color={colors.grey} />
+              <Ionicons name="chevron-down" size={10} color={colors.grey} />
             </TouchableOpacity>
           }
         />
-        <View style={{ height: spacing.sm }} />
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-        >
+        <VoiceGuide message={t('voiceGuide.mobileInput')} language={language} />
+        <ScrollView contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled">
 
+          <Text style={styles.terms}>
+            {t('mobile.terms')}
+            <Text style={styles.link} onPress={() => openWeb('terms')}>{t('mobile.tos')}</Text>{', '}
+            <Text style={styles.link} onPress={() => openWeb('privacy')}>{t('mobile.privacy')}</Text>
+          </Text>
 
-          {/* Illustration */}
-          <View style={styles.illustrationWrap}>
-            <View style={styles.illustrationBox}>
-              <Icon name="mobile" size={34} color={colors.primary} />
-            </View>
-          </View>
+          {Platform.OS === 'android' && (
+            <>
+              <View style={styles.recommendedLabel}>
+                <Ionicons name="sparkles-outline" size={14} color={colors.primary} />
+                <Text style={styles.recommendedText}>{t('mobile.recommended')}</Text>
+              </View>
+              <ActionButton
+                fullWidth
+                buttonIcon="log-in-outline"
+                buttonTitle={t('mobile.truecallerLogin')}
+                buttonTitleColor={hasPhoneNumber ? colors.primary : colors.white}
+                backgroundColor={hasPhoneNumber ? colors.primarySoft : colors.primary}
+                onPress={() => void initiateTruecallerLogin(true)}
+                loading={truecallerInitializing}
+              /> 
 
-          {/* Instructions */}
-          <View style={styles.instructions}>
-            <Text style={styles.welcome}>{t('mobile.welcome')}</Text>
-            <Text style={styles.instructionSub}>
-              {t('mobile.instruction')}
-            </Text>
-          </View>
-          <VoiceGuide message={t('voiceGuide.mobileInput')} language={language} />
+              <Text style={styles.methodDividerText}>{t('mobile.phoneLoginDivider')}</Text>
+            
+            </>
+          )}
 
-          {/* Mobile number — country code is fixed to India */}
+          {/* Manual mobile number login — country code is fixed to India. */}
           <FormField
-            icon="call"
-            label={t('mobile.label')}
             value={phone}
             onChangeText={(text) => setPhone(text.replace(/[^0-9]/g, ''))}
             placeholder={t('mobile.placeholder')}
@@ -219,31 +253,24 @@ const MobileInputScreen: React.FC = () => {
             prefix={<CountryCodePrefix />}
           />
 
-          {/* Terms */}
-          <Text style={styles.terms}>
-            {t('mobile.terms')} <Text style={styles.link} onPress={() => openWeb('terms')}>{t('mobile.tos')}</Text> and{' '}
-            <Text style={styles.link} onPress={() => openWeb('privacy')}>{t('mobile.privacy')}</Text>
-          </Text>
-
-          {/* Send OTP */}
           <ActionButton
             fullWidth
-            buttonIcon="arrow-forward"
+            buttonIcon="send-outline"
             buttonTitle={t('mobile.sendOtp')}
-            buttonTitleColor={colors.white}
-            backgroundColor={colors.primary}
+            buttonTitleColor={hasPhoneNumber ? colors.white : colors.primary}
+            backgroundColor={hasPhoneNumber ? colors.primary : colors.primaryLight}
             onPress={handleSendOtp}
             loading={loading}
-            style={styles.cta}
+            style={styles.otpButton}
           />
 
           {/* Motivation */}
-          <View style={styles.motivation}>
-            <Icon name="users" size={14} color={colors.primary} style={{ marginRight: 8 }} />
+          {/* <View style={styles.motivation}>
+            <Ionicons name="people-outline" size={14} color={colors.primary} style={{ marginRight: 8 }} />
             <Text style={styles.motivationText}>
               {t('mobile.joinHint')}
             </Text>
-          </View>
+          </View> */}
         </ScrollView>
 
       {Platform.OS === 'android' && truecallerRequestId && (
@@ -255,6 +282,7 @@ const MobileInputScreen: React.FC = () => {
           setSupportMultipleWindows={false}
           onShouldStartLoadWithRequest={(request) => {
             if (request.url.startsWith('truecallersdk://')) {
+              truecallerInitializingRef.current = false;
               setTruecallerInitializing(false);
               setTruecallerStarted(true);
               void Linking.openURL(request.url)
@@ -268,14 +296,14 @@ const MobileInputScreen: React.FC = () => {
         />
       )}
 
-      <BlockingLoader visible={loading || truecallerInitializing} />
+      <BlockingLoader visible={loading} />
       {/* In-app WebView Modal */}
       <Modal visible={webOpen} animationType="slide" onRequestClose={() => setWebOpen(false)}>
         <SafeAreaProvider>
           <SafeAreaView style={{ flex: 1, backgroundColor: colors.card }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.greyLight }}>
               <TouchableOpacity onPress={() => setWebOpen(false)} style={{ padding: 8 }}>
-                <Icon name="close" size={18} color={colors.dark} />
+                <Ionicons name="close" size={18} color={colors.dark} />
               </TouchableOpacity>
               <Text style={{ fontSize: 16, fontWeight: '600', marginLeft: 6, color: colors.dark }}>{webTitle}</Text>
             </View>
@@ -318,25 +346,30 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
     fontWeight: '600',
     color: colors.dark,
   },
-
-  // Illustration
-  illustrationWrap: { alignItems: 'center', marginTop: spacing.sm, marginBottom: spacing.xl },
-  illustrationBox: {
-    width: 96,
-    height: 96,
+  recommendedLabel: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: spacing.xs,
+    borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-
-  // Instructions
-  instructions: { alignItems: 'center', marginBottom: spacing.lg },
-  welcome: { fontSize: 20, fontWeight: '700', color: colors.dark, marginBottom: spacing.xs },
-  instructionSub: { fontSize: 14, color: colors.grey, textAlign: 'center' },
+  recommendedText: {
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  
+  methodDividerText: {
+    color: colors.grey,
+    fontSize: 12,
+    textAlign: 'center',
+    marginVertical: spacing.lg,
+  },
 
   // Phone field
   inputBlock: { marginTop: spacing.sm, marginBottom: 0 },
+  otpButton: { marginTop: spacing.md },
 
   // Terms
   terms: {
@@ -348,25 +381,6 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
   },
   link: { color: colors.primary, fontWeight: '600' },
 
-  // CTA
-  cta: {
-    borderRadius: radius.lg,
-    paddingVertical: spacing.mdPlus,
-    marginBottom: spacing.md,
-  },
-
-  // Motivation
-  motivation: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    paddingVertical: spacing.sm + 2,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.lg,
-    alignSelf: 'stretch',
-    justifyContent: 'center',
-  },
-  motivationText: { color: colors.dark, fontSize: 13 },
   hiddenTruecallerWebView: {
     position: 'absolute',
     width: 1,

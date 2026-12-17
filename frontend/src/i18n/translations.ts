@@ -63,7 +63,7 @@ export const translations = {
     },
     voiceGuide: {
       languageSelection: 'Welcome to Aaasaan lee! Choose a language you feel comfortable with & would like to use in the app',
-      mobileInput: 'Enter your 10-digit mobile number, then click on Send OTP button.',
+      mobileInput: 'Login with Truecaller, or enter your mobile number and click on Send OTP button.',
       otpVerification: 'Enter the 4-digit OTP sent to your mobile via SMS, then click on Continue button.',
       nameRegistration: 'Enter your full name and the 4-digit OTP, then click on Continue button.',
       roleSelection: 'Choose whether you want to be a customer finding people to get your work done, OR you want to be a service professional offering services & increasing your business.',
@@ -80,16 +80,17 @@ export const translations = {
       continue: 'Continue',
     },
     mobile: {
-      header: 'Enter Mobile Number',
-      welcome: 'Welcome to Aasaan',
-      instruction: 'Enter your 10-digit mobile number',
-      label: 'Mobile Number',
-      placeholder: 'Enter 10-digit number',
+      header: 'Verify Mobile',
+      label: 'Enter your Mobile number',
+      placeholder: 'Enter 10-digit mobile number',
       invalid: 'Please enter a valid 10-digit mobile number',
-      terms: 'By continuing, you agree to our',
+      terms: 'By continuing, you agree to ',
       tos: 'Terms of Service',
       privacy: 'Privacy Policy',
-      sendOtp: 'Send OTP',
+      sendOtp: 'Login with OTP',
+      truecallerLogin: 'Easy Login with Truecaller',
+      recommended: 'Recommended',
+      phoneLoginDivider: 'Or continue with phone number',
       joinHint: 'Join 10,000+ users finding work easily',
     },
     otp: {
@@ -528,7 +529,7 @@ export const translations = {
     },
     voiceGuide: {
       languageSelection: 'आसान ली में आपका स्वागत है! वह भाषा चुनें जिसमें आप सहज महसूस करते हों और ऐप में उपयोग करना चाहते हों',
-      mobileInput: 'अपना 10 अंकों का मोबाइल नंबर दर्ज करें, फिर ओटीपी भेजें बटन पर क्लिक करें।',
+      mobileInput: 'Truecaller से जारी रखें, या मोबाइल नंबर दर्ज करके ओटीपी भेजें।',
       otpVerification: 'एसएमएस द्वारा आपके मोबाइल पर भेजा गया 4 अंकों का ओटीपी दर्ज करें, फिर जारी रखें बटन पर क्लिक करें।',
       nameRegistration: 'अपना पूरा नाम और 4 अंकों का ओटीपी दर्ज करें, फिर जारी रखें बटन पर क्लिक करें।',
       roleSelection: 'चुनें कि आप अपना काम करवाने के लिए लोगों को खोजने वाले ग्राहक बनना चाहते हैं, या सेवाएँ देकर अपना व्यवसाय बढ़ाने वाले सेवा पेशेवर बनना चाहते हैं।',
@@ -885,7 +886,7 @@ export const translations = {
     language: { title: 'તમારી ભાષા પસંદ કરો', subtitle: 'તમારી ભાષા પસંદ કરો', description: 'જે ભાષામાં તમે આરામદાયક હો તે ભાષા પસંદ કરો', continue: 'ચાલુ રાખો' },
     voiceGuide: {
       languageSelection: 'Aasaan માં આપનું સ્વાગત છે! તમે આરામદાયક અનુભવો છો અને એપમાં ઉપયોગ કરવા માગો છો તેવી ભાષા પસંદ કરો',
-      mobileInput: 'તમારો 10 અંકનો મોબાઇલ નંબર દાખલ કરો, પછી OTP મોકલો બટન પર ક્લિક કરો.',
+      mobileInput: 'Truecaller સાથે આગળ વધો, અથવા મોબાઇલ નંબર દાખલ કરીને OTP મોકલો.',
       otpVerification: 'SMS દ્વારા તમારા મોબાઇલ પર મોકલાયેલ 4 અંકનો OTP દાખલ કરો, પછી ચાલુ રાખો બટન પર ક્લિક કરો.',
       nameRegistration: 'તમારું પૂરું નામ અને 4 અંકનો OTP દાખલ કરો, પછી ચાલુ રાખો બટન પર ક્લિક કરો.',
       roleSelection: 'તમે તમારું કામ करवાવવા માટે લોકોને શોધતા ગ્રાહક બનવા માગો છો, અથવા સેવાઓ આપીને તમારો વ્યવસાય વધારતા સેવા વ્યવસાયી બનવા માગો છો તે પસંદ કરો.',
@@ -1058,7 +1059,7 @@ export const translations = {
     language: { title: 'आपली भाषा निवडा', subtitle: 'आपली भाषा निवडा', description: 'ज्या भाषेत तुम्हाला सोय आहे ती निवडा', continue: 'पुढे जा' },
     voiceGuide: {
       languageSelection: 'Aasaan मध्ये तुमचे स्वागत आहे! तुम्हाला सहज वाटणारी आणि अ‍ॅपमध्ये वापरायला आवडणारी भाषा निवडा',
-      mobileInput: 'तुमचा 10 अंकी मोबाइल नंबर टाका, नंतर OTP पाठवा बटणावर क्लिक करा.',
+      mobileInput: 'Truecaller वापरून पुढे जा, किंवा मोबाइल नंबर टाकून OTP पाठवा.',
       otpVerification: 'SMS द्वारे तुमच्या मोबाइलवर पाठवलेला 4 अंकी OTP टाका, नंतर पुढे जा बटणावर क्लिक करा.',
       nameRegistration: 'तुमचे पूर्ण नाव आणि 4 अंकी OTP टाका, नंतर पुढे जा बटणावर क्लिक करा.',
       roleSelection: 'तुम्हाला तुमचे काम करवून घेण्यासाठी लोकांना शोधणारे ग्राहक बनायचे आहे, किंवा सेवा देऊन तुमचा व्यवसाय वाढवणारे सेवा व्यावसायिक बनायचे आहे ते निवडा.',
@@ -1225,7 +1226,7 @@ export const translations = {
   ta: {
     voiceGuide: {
       languageSelection: 'Aasaanக்கு வரவேற்கிறோம்! உங்களுக்கு வசதியானதும் ஆப்களில் பயன்படுத்த விரும்புகிறதுமான மொழியைத் தேர்ந்தெடுக்கவும்',
-      mobileInput: 'உங்கள் 10 இலக்க மொபைல் எண்ணை உள்ளிட்டு, OTP அனுப்பு பொத்தானைக் கிளிக் செய்யவும்.',
+      mobileInput: 'Truecaller மூலம் தொடரவும், அல்லது மொபைல் எண்ணை உள்ளிட்டு OTP அனுப்பவும்.',
       otpVerification: 'SMS மூலம் உங்கள் மொபைலுக்கு அனுப்பப்பட்ட 4 இலக்க OTP-ஐ உள்ளிட்டு, தொடரவும் பொத்தானைக் கிளிக் செய்யவும்.',
       nameRegistration: 'உங்கள் முழுப் பெயரையும் 4 இலக்க OTP-யையும் உள்ளிட்டு, தொடரவும் பொத்தானைக் கிளிக் செய்யவும்.',
       roleSelection: 'உங்கள் வேலைகளைச் செய்ய வேண்டிய நபர்களைக் கண்டுபிடிக்கும் வாடிக்கையாளராக இருக்க விரும்புகிறீர்களா, அல்லது சேவைகளை வழங்கி உங்கள் வணிகத்தை வளர்க்கும் சேவை வல்லுநராக இருக்க விரும்புகிறீர்களா என்பதைத் தேர்ந்தெடுக்கவும்.',
@@ -1250,7 +1251,7 @@ export const translations = {
   kn: {
     voiceGuide: {
       languageSelection: 'Aasaanಗೆ ಸ್ವಾಗತ! ನೀವು ಆರಾಮದಾಯಕವಾಗಿ ಅನುಭವಿಸುವ ಮತ್ತು ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಬಳಸಲು ಬಯಸುವ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
-      mobileInput: 'ನಿಮ್ಮ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ, ನಂತರ OTP ಕಳುಹಿಸಿ ಬಟನ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.',
+      mobileInput: 'Truecaller ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ, ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ OTP ಕಳುಹಿಸಿ.',
       otpVerification: 'SMS ಮೂಲಕ ನಿಮ್ಮ ಮೊಬೈಲ್‌ಗೆ ಕಳುಹಿಸಿದ 4 ಅಂಕಿಯ OTP ಅನ್ನು ನಮೂದಿಸಿ, ನಂತರ ಮುಂದುವರಿಸಿ ಬಟನ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.',
       nameRegistration: 'ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ಮತ್ತು 4 ಅಂಕಿಯ OTP ಅನ್ನು ನಮೂದಿಸಿ, ನಂತರ ಮುಂದುವರಿಸಿ ಬಟನ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.',
       roleSelection: 'ನಿಮ್ಮ ಕೆಲಸ ಮಾಡಿಸಿಕೊಳ್ಳಲು ಜನರನ್ನು ಹುಡುಕುವ ಗ್ರಾಹಕರಾಗಬೇಕೆಂದರೆ ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ಸೇವೆಗಳನ್ನು ಒದಗಿಸಿ ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಹೆಚ್ಚಿಸಿಕೊಳ್ಳುವ ಸೇವಾ ವೃತ್ತಿಪರರಾಗಬೇಕೆಂದರೆ ಆಯ್ಕೆಮಾಡಿ.',
@@ -1282,7 +1283,7 @@ export const translations = {
     },
     voiceGuide: {
       languageSelection: 'Aasaan-এ আপনাকে স্বাগতম! আপনি যে ভাষায় স্বচ্ছন্দ বোধ করেন এবং অ্যাপে ব্যবহার করতে চান সেই ভাষাটি বেছে নিন',
-      mobileInput: 'আপনার ১০ সংখ্যার মোবাইল নম্বর লিখুন, তারপর OTP পাঠান বোতামে ক্লিক করুন।',
+      mobileInput: 'Truecaller দিয়ে চালিয়ে যান, অথবা মোবাইল নম্বর লিখে OTP পাঠান।',
       otpVerification: 'SMS-এর মাধ্যমে আপনার মোবাইলে পাঠানো ৪ সংখ্যার OTP লিখুন, তারপর এগিয়ে যান বোতামে ক্লিক করুন।',
       nameRegistration: 'আপনার পুরো নাম এবং ৪ সংখ্যার OTP লিখুন, তারপর এগিয়ে যান বোতামে ক্লিক করুন।',
       roleSelection: 'আপনার কাজ করিয়ে নেওয়ার জন্য লোক খুঁজবেন এমন গ্রাহক হতে চান, নাকি পরিষেবা দিয়ে আপনার ব্যবসা বাড়াবেন এমন পরিষেবা পেশাজীবী হতে চান তা বেছে নিন।',
@@ -1302,7 +1303,7 @@ export const translations = {
     },
     voiceGuide: {
       languageSelection: 'Aasaanకు స్వాగతం! మీరు సౌకర్యంగా అనుభవించే మరియు యాప్‌లో ఉపయోగించాలనుకునే భాషను ఎంచుకోండి',
-      mobileInput: 'మీ 10 అంకెల మొబైల్ నంబర్ నమోదు చేసి, OTP పంపు బటన్‌పై క్లిక్ చేయండి.',
+      mobileInput: 'Truecallerతో కొనసాగించండి, లేదా మొబైల్ నంబర్ నమోదు చేసి OTP పంపండి.',
       otpVerification: 'SMS ద్వారా మీ మొబైల్‌కు పంపిన 4 అంకెల OTPని నమోదు చేసి, కొనసాగించు బటన్‌పై క్లిక్ చేయండి.',
       nameRegistration: 'మీ పూర్తి పేరు మరియు 4 అంకెల OTPని నమోదు చేసి, కొనసాగించు బటన్‌పై క్లిక్ చేయండి.',
       roleSelection: 'మీ పని చేయించుకోవడానికి వ్యక్తులను కనుగొనే వినియోగదారుగా ఉండాలనుకుంటున్నారా, లేదా సేవలు అందించి మీ వ్యాపారాన్ని పెంచుకునే సేవా నిపుణుడిగా ఉండాలనుకుంటున్నారా అని ఎంచుకోండి.',

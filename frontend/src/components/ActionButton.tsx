@@ -100,8 +100,8 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.mdPlus,
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     borderWidth: 1,
@@ -126,10 +126,10 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
   },
   title: {
     fontFamily: 'Inter-Bold',
-    fontSize: 13,
+    fontSize: 14,
   },
   subtitle: {
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 3,
   },
 });
