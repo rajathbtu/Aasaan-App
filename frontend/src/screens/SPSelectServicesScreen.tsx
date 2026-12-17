@@ -4,6 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import { Service, ServiceCategoryGrid, useServiceCatalog } from '../components/ServiceSelection';
 import InfoBanner from '../components/InfoBanner';
 import ErrorBanner from '../components/ErrorBanner';
@@ -22,7 +23,7 @@ const SPSelectServicesScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, updateUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
 
   const mode: 'edit' | 'onboarding' = (route.params?.mode as any) === 'edit' ? 'edit' : 'onboarding';
@@ -119,6 +120,7 @@ const SPSelectServicesScreen: React.FC = () => {
         showNotification={false} 
         extraLargeTitle={mode=== 'onboarding' } />
       {/* <View style={{ height: spacing.sm }} /> */}
+      {mode === 'onboarding' && <VoiceGuide message={t('voiceGuide.providerServices')} language={lang} />}
 
       <View style={styles.scrollArea}>
         <Animated.ScrollView

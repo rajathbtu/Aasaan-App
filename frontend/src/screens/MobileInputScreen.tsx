@@ -21,6 +21,7 @@ import { useI18n } from '../i18n';
 import { getLanguageDisplay } from '../data/languages';
 import { useAuth } from '../contexts/AuthContext';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import BlockingLoader from '../components/BlockingLoader';
 import ActionButton from '../components/ActionButton';
 import FormField from '../components/FormField';
@@ -200,6 +201,7 @@ const MobileInputScreen: React.FC = () => {
               {t('mobile.instruction')}
             </Text>
           </View>
+          <VoiceGuide message={t('voiceGuide.mobileInput')} language={language} />
 
           {/* Mobile number — country code is fixed to India */}
           <FormField

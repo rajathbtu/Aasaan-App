@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import { useAuth } from '../contexts/AuthContext';
 import { translations, SupportedLocale } from '../i18n/translations';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import BottomCTA from '../components/BottomCTA';
 import BlockingLoader from '../components/BlockingLoader';
 import { spacing, colors, radius } from '../theme';
@@ -20,14 +21,11 @@ import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useToast } from '../contexts/ToastContext';
 import { prepareTargetLanguage } from '../services/translation';
 import { useThemeStyles } from '../contexts/ThemeContext';
-
-const STICKY_HEIGHT = 72; // approx height of the bottom CTA area (padding + button)
-
+ 
 const LanguageSelectionScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-  const insets = useSafeAreaInsets();
   const { setLanguage, user } = useAuth();
   const { showToast } = useToast();
   const preferred = (route.params && route.params.preferred) || undefined;
@@ -90,6 +88,12 @@ const LanguageSelectionScreen: React.FC = () => {
           showNotification={false}
           extraLargeTitle={mode=== 'onboarding' } 
           keepTitleCenterAligned={mode!== 'edit'} />
+
+        {mode === 'onboarding' && (
+          <VoiceGuide message={translations.hi.voiceGuide.languageSelection}
+            followUpMessage={translations.en.voiceGuide.languageSelection}
+            language="hi" />
+        )}
 
         {/* Language Selection Content */}
         <ScrollView 

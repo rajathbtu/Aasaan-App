@@ -16,6 +16,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import { useI18n } from '../i18n';
 import { WebView } from 'react-native-webview';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import ActionButton from '../components/ActionButton';
 import OtpInput from '../components/OtpInput';
 import { spacing, colors, radius } from '../theme';
@@ -109,6 +110,8 @@ const OTPVerificationScreen: React.FC = () => {
               </TouchableOpacity>
             </View>
           </View>
+
+          <VoiceGuide message={t('voiceGuide.otpVerification')} language={lang} />
 
           {/* 4 boxed inputs + auto-read hint + resend */}
           <OtpInput

@@ -21,6 +21,7 @@ import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useI18n } from '../i18n';
 import { useToast } from '../contexts/ToastContext';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import ErrorBanner from '../components/ErrorBanner';
 import ServiceIcon from '../components/ServiceIcon';
 import ProfileAvatar from '../components/ProfileAvatar';
@@ -143,6 +144,8 @@ const SPWorkRequestsScreen: React.FC = () => {
     locale: string; values: Record<string, string>;}>({ locale: '', values: {} });
   const [showOriginalTitles, setShowOriginalTitles] = useState<Set<string>>(() => new Set());
   const [showProBanner, setShowProBanner] = useState(true);
+  const [playVoiceGuide, setPlayVoiceGuide] = useState(
+    route.params?.playVoiceGuide === true);
   const notificationRequestId = route.params?.highlightedRequestId as string | undefined;
   const [highlightedRequestId, setHighlightedRequestId] = useState<string | null>(
     notificationRequestId || null);
@@ -163,6 +166,12 @@ const SPWorkRequestsScreen: React.FC = () => {
     [allRequests]);
   const requestTitlesKey = JSON.stringify([...new Set(requestTitles)]);
   const requestLocationsKey = JSON.stringify([...new Set(requestLocations)]);
+
+  useEffect(() => {
+    if (!route.params?.playVoiceGuide) return;
+    setPlayVoiceGuide(true);
+    navigation.setParams({ playVoiceGuide: undefined });
+  }, [navigation, route.params?.playVoiceGuide]);
 
   useEffect(() => {
     let cancelled = false;
@@ -756,6 +765,11 @@ const SPWorkRequestsScreen: React.FC = () => {
         showProfileButton={true}
         keepTitleCenterAligned={true}
         titleStyle={textStyles.brandLogo}/>
+        
+      {playVoiceGuide && (
+        <VoiceGuide message={t('voiceGuide.providerProfileCreated')} language={lang}
+          autoPlayOnce showReplay={false} />
+      )}
       <View style={styles.container}>
         <FlatList
           ref={listRef}

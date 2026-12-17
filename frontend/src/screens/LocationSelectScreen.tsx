@@ -6,6 +6,7 @@ import { useToast } from '../contexts/ToastContext';
 import LocationSearch from '../components/LocationSearch';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import ErrorBanner from '../components/ErrorBanner';
 import { colors, spacing, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
@@ -21,7 +22,7 @@ const LocationSelectScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { user, updateUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { showToast } = useToast();
 
   // Modes: 'edit' for profile updates, 'onboarding' for SP onboarding, 'requestcreation' for work request creation
@@ -133,8 +134,10 @@ const LocationSelectScreen: React.FC = () => {
       if (mode === 'edit') {
         showToast(t('common.updatedDesc'));
         navigation.popTo('Profile');
+      } else if (user?.role === 'serviceProvider') {
+        navigation.navigate('SPAvailable', { playVoiceGuide: true });
       } else {
-        navigation.navigate(user?.role === 'serviceProvider' ? 'SPAvailable' : 'Main');
+        navigation.navigate('Main');
       }
       
     } catch (err: any) {
@@ -158,6 +161,8 @@ const LocationSelectScreen: React.FC = () => {
         showNotification={false}
         extraLargeTitle={mode=== 'onboarding' }
       />
+
+      {mode === 'onboarding' && <VoiceGuide message={t('voiceGuide.providerLocation')} language={lang} />}
 
       <View style={styles.flex}>
         <LocationSearch

@@ -58,7 +58,8 @@
         "expo-speech-recognition",
         {
           "microphonePermission": "Aasaan uses the microphone to understand your service request.",
-          "speechRecognitionPermission": "Aasaan uses speech recognition to understand your service request."
+          "speechRecognitionPermission": "Aasaan uses speech recognition to understand your service request.",
+          "androidSpeechServicePackages": ["com.google.android.as"]
         }
       ],
       [

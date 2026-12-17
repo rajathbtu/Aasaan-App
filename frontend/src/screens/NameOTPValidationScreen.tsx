@@ -14,6 +14,7 @@ import { registerUser } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import BlockingLoader from '../components/BlockingLoader';
 import ActionButton from '../components/ActionButton';
 import FormField from '../components/FormField';
@@ -85,6 +86,8 @@ const NameOTPValidationScreen: React.FC = () => {
 
 
           <View style={styles.separator} />
+
+          <VoiceGuide message={t('voiceGuide.nameRegistration')} language={lang} />
 
           {/* Full name */}
           <FormField

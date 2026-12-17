@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, BackHandle
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Header from '../components/Header';
+import VoiceGuide from '../components/VoiceGuide';
 import BottomCTA from '../components/BottomCTA';
 import { colors, spacing, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
@@ -121,9 +122,8 @@ const RoleSelectScreen: React.FC = () => {
         showNotification={false}
         customRightComponent={mode !== 'edit' && (
           <TouchableOpacity
-            onPress={() => navigation.navigate('LanguageSelection')}
-            style={styles.langPill}
-          >
+            onPress={() => navigation.navigate('LanguageSelection', { mode: 'edit' })}
+            style={styles.langPill}>
             <Ionicons name="globe-outline" size={16} color={colors.dark} />
             <Text style={styles.langText}>{languageDisplay}</Text>
             <Ionicons name="chevron-down" size={14} color={colors.grey} />
@@ -138,6 +138,8 @@ const RoleSelectScreen: React.FC = () => {
           <Text style={styles.title}>{t('roleSelect.title')}</Text>
           <Text style={styles.subtitle}>{t('roleSelect.subtitle')}</Text>
         </View>
+
+        {mode === 'onboarding' && <VoiceGuide message={t('voiceGuide.roleSelection')} language={lang} />}
 
         <View style={{ gap: spacing.md }}>
           <Card

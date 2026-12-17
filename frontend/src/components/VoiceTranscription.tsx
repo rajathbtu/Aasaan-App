@@ -23,7 +23,9 @@ const recognitionLocales: Record<SupportedLocale, string> = {
   hi: 'hi-IN',
   gu: 'gu-IN',
   mr: 'mr-IN',
+  bn: 'bn-IN',
   ta: 'ta-IN',
+  te: 'te-IN',
   kn: 'kn-IN',
 };
 
