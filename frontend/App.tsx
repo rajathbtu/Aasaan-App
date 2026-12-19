@@ -23,7 +23,7 @@ import LaunchScreen from './src/screens/LaunchScreen';
 import LanguageSelectionScreen from './src/screens/LanguageSelectionScreen';
 import MobileInputScreen from './src/screens/MobileInputScreen';
 import OTPVerificationScreen from './src/screens/OTPVerificationScreen';
-import NameOTPValidationScreen from './src/screens/NameOTPValidationScreen';
+import NameDetailsUpdateScreen from './src/screens/NameDetailsUpdateScreen';
 import RoleSelectScreen from './src/screens/RoleSelectScreen';
 import WorkRequestSelectServiceScreen from './src/screens/WorkRequestSelectServiceScreen';
 import WorkRequestSelectTagsScreen from './src/screens/WorkRequestSelectTagsScreen';
@@ -169,6 +169,7 @@ function RootNavigator() {
             <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
             <Stack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
             <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
+            <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
             {/* Language change if needed */}
             <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
           </>
@@ -198,6 +199,7 @@ function RootNavigator() {
             <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
             <Stack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
             <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
+            <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
             {/* Language change from Profile */}
             <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
           </>
@@ -221,7 +223,7 @@ function AuthStack() {
       <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
       <Stack.Screen name="MobileInput" component={MobileInputScreen} />
       <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
-      <Stack.Screen name="NameOTPValidation" component={NameOTPValidationScreen} />
+      <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
       <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
       <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
       <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
@@ -318,7 +320,7 @@ type AuthStackParamList = {
   LanguageSelection: undefined;
   MobileInput: undefined;
   OTPVerification: undefined;
-  NameOTPValidation: undefined;
+  NameDetailsUpdate: { language?: string };
   RoleSelect: undefined;
   SPSelectServices: undefined;
   SPOnboardSimple: undefined;
@@ -336,6 +338,7 @@ type RootStackParamList = {
   Notifications: undefined;
   Subscription: undefined;
   SPSelectServices: undefined;
+  NameDetailsUpdate: { language?: string };
   LocationSelect: undefined;
   LanguageSelection: undefined;
   AadhaarKyc: undefined;

@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { randomUUID } from 'crypto';
-import { isValidPhoneNumber, isValidName } from '../utils/validation';
+import { isValidPhoneNumber } from '../utils/validation';
 import { findUserByPhone, createUser } from '../models/dataStore';
 import { getReqLang, t } from '../utils/i18n';
 import { decryptOnboardingToken } from '../utils/encryption';
@@ -225,103 +225,49 @@ export function sendOtp(req: Request, res: Response): void {
 /**
  * Verify the provided OTP.  If a user exists for the phone number the
  * request succeeds and a token (the user’s ID) is returned along with
- * user information.  If the phone is not yet registered the client must
- * call /auth/register to complete registration.  The OTP is removed
- * after a successful verification.
+ * user information. New accounts are created with a temporary name so
+ * the user can complete their profile after logging in.
  */
 export async function verifyOtp(req: Request, res: Response): Promise<void> {
   const lang = getReqLang(req);
-  const { phone, otp } = req.body as { phone: string; otp: number };
+  const { phone, otp, language } = req.body as { phone: string; otp: number | string; language?: string };
   if (!phone || !isValidPhoneNumber(phone)) {
     res.status(400).json({ message: t(lang, 'auth.invalidPhone') });
     return;
   }
   const expected = pendingOtps.get(phone);
-  if (!expected || expected !== otp) {
+  if (!expected || expected !== Number(otp)) {
     res.status(401).json({ message: t(lang, 'auth.incorrectOtp') });
     return;
   }
   const existing = await findUserByPhone(phone);
   if (existing) {
-    // Consume OTP only when logging in an existing user
     pendingOtps.delete(phone);
-    res.json({ token: existing.id, user: sanitizeUserPhoto(existing) });
-    return;
-  }
-  // Keep OTP so that /auth/register can verify presence
-  res.json({ needsRegistration: true });
-}
-
-/**
- * Register a new user after verifying their phone number.  Requires the
- * phone number and full name.  Optionally accepts the UI language and
- * initial role.  The newly created user is returned along with a token.
- */
-export async function register(req: Request, res: Response): Promise<void> {
-  const lang = getReqLang(req);
-  const { phone, name, language, role, otp } = req.body as {
-    phone: string;
-    name: string;
-    language: string;
-    role?: 'endUser' | 'serviceProvider';
-    otp: number; // Added OTP parameter
-  };
-
-  if (!phone || !isValidPhoneNumber(phone)) {
-    res.status(400).json({ message: t(lang, 'auth.invalidPhone') });
-    return;
-  }
-
-  const expectedOtp = pendingOtps.get(phone);
-  if (!expectedOtp || expectedOtp !== Number(otp)) {
-    res.status(401).json({ message: t(lang, 'auth.incorrectOtp') });
-    return;
-  }
-
-  if (!name || (!isValidName(name) && !name.includes('user_'))) {
-    res.status(400).json({ message: t(lang, 'auth.invalidName') });
-    return;
-  }
-
-  const existing = await findUserByPhone(phone);
-  if (existing) {
-    res.status(400).json({ message: t(lang, 'auth.userExists') });
+    res.json({
+      token: existing.id,
+      user: sanitizeUserPhoto(existing),
+      needsNameCompletion: existing.name === `user_${phone}`,
+    });
     return;
   }
 
   try {
     const user = await createUser({
       phoneNumber: phone,
-      name,
-      language,
-      role: role || null, // Allow role to be null
-      creditPoints: 0, // Default value
-      plan: 'free', // Default value
+      name: `user_${phone}`,
+      language: language || lang,
+      role: null,
+      creditPoints: 0,
+      plan: 'free',
     });
-    pendingOtps.delete(phone); // Consume OTP after successful registration
-    res.json({ token: user.id, user: sanitizeUserPhoto(user) });
+    pendingOtps.delete(phone);
+    res.json({
+      token: user.id,
+      user: sanitizeUserPhoto(user),
+      needsNameCompletion: true,
+    });
   } catch (error) {
-    console.error('Error registering user:', error);
-    res.status(500).json({ message: t(lang, 'common.internalError') });
-  }
-}
-
-/**
- * Check if a user is already registered based on their phone number.
- */
-export async function checkUserRegistration(req: Request, res: Response): Promise<void> {
-  const lang = getReqLang(req);
-  const { phone } = req.body as { phone: string };
-  if (!phone || !isValidPhoneNumber(phone)) {
-    res.status(400).json({ message: t(lang, 'auth.invalidPhone') });
-    return;
-  }
-
-  try {
-    const user = await findUserByPhone(phone);
-    res.json({ isRegistered: !!user });
-  } catch (error) {
-    console.error('Error checking user registration:', error);
+    console.error('Error creating user after OTP verification:', error);
     res.status(500).json({ message: t(lang, 'common.internalError') });
   }
 }

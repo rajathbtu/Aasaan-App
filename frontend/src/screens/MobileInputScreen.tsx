@@ -16,7 +16,7 @@ import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 
-import { checkUserRegistration, getTruecallerLoginStatus, sendOtp, startTruecallerLogin } from '../api';
+import { getTruecallerLoginStatus, sendOtp, startTruecallerLogin } from '../api';
 import { useI18n } from '../i18n';
 import { getLanguageDisplay } from '../data/languages';
 import { useAuth } from '../contexts/AuthContext';
@@ -95,15 +95,8 @@ const MobileInputScreen: React.FC = () => {
     }
     try {
       setLoading(true);
-      const result = await checkUserRegistration(trimmed); // Check if user is registered
-
-      await sendOtp(trimmed);// OTP must be issued for BOTH login & sign up flows
-      
-      if (result.isRegistered) 
-        navigation.navigate('OTPVerification', { phone: trimmed, language });
-      else 
-        navigation.navigate('NameOTPValidation', { phone: trimmed, language });
-      
+      await sendOtp(trimmed);
+      navigation.navigate('OTPVerification', { phone: trimmed, language });
     } catch (err: any) {
       Alert.alert(t('common.error'), err.message || 'Failed to process request');
     } finally {
@@ -204,7 +197,7 @@ const MobileInputScreen: React.FC = () => {
             <TouchableOpacity style={styles.langChip} activeOpacity={0.8} onPress={openLanguagePicker}>
               <Ionicons name="language-outline" size={16} color={colors.dark} />
               <Text style={styles.langChipText}>{getLanguageDisplay(language || 'en')}</Text>
-              <Ionicons name="chevron-down" size={10} color={colors.grey} />
+              <Ionicons name="chevron-down" size={14} color={colors.grey} />
             </TouchableOpacity>
           }
         />
@@ -379,7 +372,7 @@ const createStyles = (colors: ThemeColors, surfaces: ThemeSurfaces) => StyleShee
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
   },
-  link: { color: colors.primary, fontWeight: '600' },
+  link: { fontWeight: '600' },
 
   hiddenTruecallerWebView: {
     position: 'absolute',

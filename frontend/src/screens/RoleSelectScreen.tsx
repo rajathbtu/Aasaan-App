@@ -124,7 +124,7 @@ const RoleSelectScreen: React.FC = () => {
           <TouchableOpacity
             onPress={() => navigation.navigate('LanguageSelection', { mode: 'edit' })}
             style={styles.langPill}>
-            <Ionicons name="globe-outline" size={16} color={colors.dark} />
+            <Ionicons name="language-outline" size={16} color={colors.dark} />
             <Text style={styles.langText}>{languageDisplay}</Text>
             <Ionicons name="chevron-down" size={14} color={colors.grey} />
           </TouchableOpacity>

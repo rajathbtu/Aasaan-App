@@ -44,11 +44,13 @@ const OTPVerificationScreen: React.FC = () => {
     }
     try {
       setLoading(true);
-      const result: any = await verifyOtp(phone, Number(otp));
-      if (result.needsRegistration) {
-        navigation.navigate('NameOTPValidation', { phone, language: lang });
-      } else if (result.token) {
+      const result: any = await verifyOtp(phone, Number(otp), lang);
+      if (result.token) {
         await login(result.token, result.user);
+        if (result.needsNameCompletion) {
+          navigation.getParent()?.navigate('NameDetailsUpdate', { language: lang });
+          return;
+        }
         const user = result.user;
         if (user.role === 'serviceProvider') {
           const info = user.serviceProviderInfo || {};

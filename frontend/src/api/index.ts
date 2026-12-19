@@ -56,26 +56,11 @@ export async function sendOtp(phone: string) {
 }
 
 /**
- * Verifies the OTP.  If successful, returns an object containing
- * either a token/user or a flag indicating that registration is
- * required.
+ * Verifies the OTP and returns the authenticated user. New users receive
+ * a temporary name and are flagged for optional name completion.
  */
-export async function verifyOtp(phone: string, otp: number) {
-  const res = await api.post('/auth/verify-otp', { phone, otp });
-  return res.data;
-}
-
-/**
- * Registers a new user.  Returns the token and user data.
- */
-export async function registerUser(
-  phone: string,
-  name: string,
-  language: string,
-  role: 'endUser' | 'serviceProvider' | null,
-  otp: string // Added OTP parameter
-) {
-  const res = await api.post('/auth/register', { phone, name, language, role, otp });
+export async function verifyOtp(phone: string, otp: number, language?: string) {
+  const res = await api.post('/auth/verify-otp', { phone, otp, language });
   return res.data;
 }
 
@@ -297,14 +282,6 @@ export async function getServices() {
     popularServices?: ServiceCatalogItem[];
     updatedAt: string;
   };
-}
-
-/**
- * Checks if a user is already registered based on their phone number.
- */
-export async function checkUserRegistration(phone: string) {
-  const res = await api.post('/auth/check-registration', { phone });
-  return res.data;
 }
 
 export async function getTruecallerLoginStatus(requestId: string) {

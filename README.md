@@ -446,9 +446,7 @@ Authenticated routes expect an `Authorization: Bearer <token>` header.
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/auth/send-otp` | Send an OTP to a mobile number |
-| `POST` | `/auth/verify-otp` | Verify the OTP and receive a token |
-| `POST` | `/auth/register` | Complete registration for a verified number |
-| `POST` | `/auth/check-registration` | Check whether a number is already registered |
+| `POST` | `/auth/verify-otp` | Verify the OTP, log in an existing user, or create a new account with a temporary name |
 | `POST` | `/auth/complete-onboarding` | Finish role/service selection |
 | `POST` | `/auth/truecaller/start` | Begin a Truecaller one-tap flow |
 | `POST` | `/auth/truecaller/callback` | Truecaller callback |

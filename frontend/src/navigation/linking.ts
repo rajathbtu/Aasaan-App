@@ -71,7 +71,7 @@ const screens: Record<string, unknown> = {
       LanguageSelection: 'select-language',
       MobileInput: 'mobile-input',
       OTPVerification: 'verify-otp',
-      NameOTPValidation: 'name-otp-validation',
+      NameDetailsUpdate: 'name-details-update',
     },
   },
   // ---- Main bottom tabs (end users) ----
@@ -118,7 +118,7 @@ const SCREEN_TITLES: Record<string, string> = {
   LanguageSelection: 'Select Language',
   MobileInput: 'Enter Mobile Number',
   OTPVerification: 'Verify OTP',
-  NameOTPValidation: 'Create Account',
+  NameDetailsUpdate: 'Enter your Name',
   RoleSelect: 'Choose your Role',
   SPOnboardSimple: 'Service Expert Onboarding',
   SPSelectServices: 'Select Services',
