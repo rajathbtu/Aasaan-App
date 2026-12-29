@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { boostWorkRequest } from '../api';
 import { createBoostPaymentOptions, verifyBoostPayment } from '../api/razorpay';
@@ -15,15 +16,16 @@ import InfoBanner from '../components/InfoBanner';
 import ActionButton from '../components/ActionButton';
 import WorkRequestCard from '../components/WorkRequestCard';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const MONEY_PRICE_INR = 100;
 const CREDIT_COST = 100;
 
 const BoostRequestScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { request } = (route.params as any) || {};
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'BoostRequest'>>();
+  const { request } = route.params || {};
   const { token, user, refreshUser } = useAuth();
   const { t } = useI18n();
   const [loading, setLoading] = useState(false);

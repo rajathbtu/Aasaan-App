@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch, TextInput } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { createWorkRequest } from '../api';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,6 +13,7 @@ import { useI18n } from '../i18n';
 import BottomCTA from '../components/BottomCTA';
 import ErrorBanner from '../components/ErrorBanner';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const REQUEST_TITLE_MAX_LENGTH = 80;
 
@@ -22,9 +24,9 @@ const REQUEST_TITLE_MAX_LENGTH = 80;
  */
 const WorkRequestSelectTagsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { serviceId, serviceName, serviceTags, serviceIconUrl, serviceColor, selectedLocation, requestTitle: initialRequestTitle, selectedTags: initialSelectedTags } = (route.params as any) || {};
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'WorkRequestSelectTags'>>();
+  const { serviceId, serviceName, serviceTags, serviceIconUrl, serviceColor, selectedLocation, requestTitle: initialRequestTitle, selectedTags: initialSelectedTags } = route.params || {};
   const service = { id: serviceId, name: serviceName, tags: (serviceTags || []) as string[] };
   const tagsPerRow = Math.ceil(service.tags.length / 3);
   const [selectedTags, setSelectedTags] = useState<string[]>(
@@ -51,13 +53,11 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
     );
   }, [initialRequestTitle, initialSelectedTags, serviceTags]);
 
-  // Missing params/location fallback so the user is never stuck on this screen.
-  let guardMessage: string | null = null;
-  if (!serviceId || !serviceName) guardMessage = t('createRequest.addDetails.unknownService');
-  else if (!selectedLocation || !selectedLocation.lat || !selectedLocation.lng)
-    guardMessage = t('createRequest.addDetails.locationRequiredTitle');
-
-  if (guardMessage) {
+  if (!serviceId || !serviceName || !selectedLocation ||
+    typeof selectedLocation.lat !== 'number' || typeof selectedLocation.lng !== 'number') {
+    const guardMessage = !serviceId || !serviceName
+      ? t('createRequest.addDetails.unknownService')
+      : t('createRequest.addDetails.locationRequiredTitle');
     return (
       <View style={styles.screen}>
         <Header title={t('createRequest.selectTags.title')} showNotification={false} showBackButton={true} />
@@ -107,7 +107,7 @@ const WorkRequestSelectTagsScreen: React.FC = () => {
       const locName = selectedLocation.name || selectedLocation.description;
       const placeId = selectedLocation.place_id || selectedLocation.placeId;
       const wr: any = await createWorkRequest(token, {
-        service: service.id,
+        service: serviceId,
         title: requestTitle.trim() || undefined,
         location: { name: locName, lat: selectedLocation.lat, lng: selectedLocation.lng, placeId },
         tags: selectedTags,

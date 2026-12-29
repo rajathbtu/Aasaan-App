@@ -24,6 +24,7 @@ import ProfileRowsCardLayout from '../components/ProfileRowsCardLayout';
 import ActionButton from '../components/ActionButton';
 import SingleSelectRadioModal from '../components/SingleSelectRadioModal';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
+import type { ScreenNav } from '../navigation/types';
 
 type ProfileSelector = 'workSinceYear' | 'birthYear' | 'gender';
 
@@ -35,7 +36,7 @@ type ProfileSelector = 'workSinceYear' | 'birthYear' | 'gender';
  */
 const ProfileScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<ScreenNav>();
   const { user, token, updateUser, logout, setLanguage: setGlobalLanguage, refreshUser } = useAuth();
   const { isDark, setIsDark } = useTheme();
   const { t, lang } = useI18n();
@@ -75,7 +76,7 @@ const ProfileScreen: React.FC = () => {
 
   // Derive initial values from user
   const initialName = user?.name || '';
-  const initialRole: 'endUser' | 'serviceProvider' = (user?.role as any) || 'endUser';
+  const initialRole: 'endUser' | 'serviceProvider' | null = user?.role ?? null;
   const initialServices: string[] = Array.isArray(user?.serviceProviderInfo?.services)
     ? (user!.serviceProviderInfo!.services as string[])
     : [];
@@ -89,7 +90,7 @@ const ProfileScreen: React.FC = () => {
   // Pending editable state (changed only on Save)
   const [name, setName] = useState(initialName);
   const [editing, setEditing] = useState(false);
-  const [pendingRole, setPendingRole] = useState<'endUser' | 'serviceProvider'>(initialRole);
+  const [pendingRole, setPendingRole] = useState<'endUser' | 'serviceProvider' | null>(initialRole);
   const [pendingServices, setPendingServices] = useState<string[]>(initialServices);
   const [pendingLocation, setPendingLocation] = useState<any>(initialLocation);
   const [pendingRadius, setPendingRadius] = useState<number>(initialRadius);
@@ -110,7 +111,7 @@ const ProfileScreen: React.FC = () => {
     if (!user) return;
     setEditing(false);
     setName(user.name || '');
-    setPendingRole(user.role);
+    setPendingRole(user.role ?? null);
     setPendingServices(Array.isArray(user?.serviceProviderInfo?.services) ? (user!.serviceProviderInfo!.services as string[]) : []);
     setPendingLocation(user?.serviceProviderInfo?.location || null);
     setPendingRadius((user?.serviceProviderInfo?.radius as number | undefined) ?? 5);
@@ -437,7 +438,8 @@ const ProfileScreen: React.FC = () => {
             title={t('roleSelect.title')}
             titleIcon="people-outline"
             fieldType="textfield"
-            value={pendingRole === 'serviceProvider' ? t('roleSelect.spTitle') : t('roleSelect.endUserTitle')}
+            value={pendingRole === 'serviceProvider' ? t('roleSelect.spTitle')
+              : pendingRole === 'endUser' ? t('roleSelect.endUserTitle'): t('roleSelect.subtitle')}
             fieldEditIcon="pencil"
             onPress={() => navigation.navigate('RoleSelect', { mode: 'edit' })} />
         </ProfileRowsCardLayout>

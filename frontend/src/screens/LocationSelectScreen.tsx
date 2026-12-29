@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import LocationSearch from '../components/LocationSearch';
@@ -16,30 +17,29 @@ import BlockingLoader from '../components/BlockingLoader';
 import BottomCTA from '../components/BottomCTA';
 import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/offlineCache';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import { resetToAuthenticatedRoute } from '../navigation/authRoutes';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const LocationSelectScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'LocationSelect'>>();
   const { user, updateUser } = useAuth();
   const { t, lang } = useI18n();
   const { showToast } = useToast();
 
   // Modes: 'edit' for profile updates, 'onboarding' for SP onboarding, 'requestcreation' for work request creation
-  const mode: 'edit' | 'onboarding' | 'requestcreation' =
-    (route.params?.mode as 'edit' | 'onboarding' | 'requestcreation') === 'edit'
-      ? 'edit' : (route.params?.mode as 'edit' | 'onboarding' | 'requestcreation') === 'requestcreation'
-        ? 'requestcreation' : 'onboarding';
+  const mode = route.params?.mode ?? 'onboarding';
 
   const isRequestCreationMode = mode === 'requestcreation';
   const returnToServiceSelection = isRequestCreationMode && route.params?.returnToServiceSelection === true;
-  const serviceId = route.params?.serviceId as string | undefined;
-  const serviceName = route.params?.serviceName as string | undefined;
-  const serviceTags = (route.params?.serviceTags as string[] | undefined) || [];
-  const serviceIconUrl = route.params?.serviceIconUrl as string | undefined;
-  const serviceColor = route.params?.serviceColor as string | undefined;
-  const requestTitle = route.params?.requestTitle as string | undefined;
-  const selectedTags = (route.params?.selectedTags as string[] | undefined) || [];
+  const serviceId = route.params?.serviceId;
+  const serviceName = route.params?.serviceName;
+  const serviceTags = route.params?.serviceTags || [];
+  const serviceIconUrl = route.params?.serviceIconUrl;
+  const serviceColor = route.params?.serviceColor;
+  const requestTitle = route.params?.requestTitle;
+  const selectedTags = route.params?.selectedTags || [];
 
   const initialLoc = isRequestCreationMode
     ? (route.params?.selectedLocation ?? null)
@@ -129,15 +129,16 @@ const LocationSelectScreen: React.FC = () => {
             lng: selectedLocation.lng,
             placeId: selectedLocation.placeId,
           };
-      await updateUser({ location: locPayload as any, radius });
+      const updatedUser = await updateUser({ location: locPayload as any, radius });
       setSaveError(null);
       if (mode === 'edit') {
         showToast(t('common.updatedDesc'));
-        navigation.popTo('Profile');
-      } else if (user?.role === 'serviceProvider') {
-        navigation.navigate('SPAvailable', { playVoiceGuide: true });
-      } else {
-        navigation.navigate('Main');
+        navigation.navigate('Main', { screen: 'Profile' });
+      } else if (updatedUser) {
+        resetToAuthenticatedRoute(navigation, updatedUser, {
+          screen: 'Available',
+          params: { playVoiceGuide: true },
+        });
       }
       
     } catch (err: any) {

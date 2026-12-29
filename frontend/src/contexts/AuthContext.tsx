@@ -4,7 +4,6 @@ import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getProfile, updateProfile, registerPushToken, removePushToken, onAuthExpired } from '../api';
 import { getPushToken } from '../services/pushNotifications';
-import { AuthStackNavigationProp } from '../../App';
 
 interface User {
   id: string;
@@ -12,7 +11,7 @@ interface User {
   phoneNumber?: string;
   phone?: string;
   language: string;
-  role: 'endUser' | 'serviceProvider';
+  role?: 'endUser' | 'serviceProvider' | null;
   serviceProviderInfo?: {
     services?: string[];
     location?: any;
@@ -52,7 +51,7 @@ interface AuthContextProps {
   login: (token: string, user: User) => void;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  updateUser: (updates: UpdatePayload) => Promise<void>;
+  updateUser: (updates: UpdatePayload) => Promise<User | null>;
   setLanguage: (lang: string) => Promise<void>;
 }
 
@@ -71,7 +70,6 @@ const authStorage = {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // const navigation = useNavigation<AuthStackNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,17 +118,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }).catch((error) => console.warn('Push notification registration failed:', error));
   }, [token, user?.id]);
 
-  const login = async (tok: string, usr: User, navigation?: AuthStackNavigationProp) => {
+  const login = async (tok: string, usr: User) => {
     authVersion.current += 1;
     setToken(tok);
     setUser(usr);
     await authStorage.setItem('aasaan_token', tok);
     await authStorage.setItem('aasaan_user', JSON.stringify(usr));
-
-    // Redirect to role selection page if role is null
-    if (!usr.role && navigation) {
-      navigation.navigate('RoleSelect');
-    }
   };
 
   const logout = async () => {
@@ -164,13 +157,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const updateUser = async (updates: UpdatePayload) => {
-    if (!token || !user) return;
+  const updateUser = async (updates: UpdatePayload): Promise<User | null> => {
+    if (!token || !user) return null;
     try {
-      let updated: any;
-      updated = await updateProfile(token, updates as any);
+      const updated: User = await updateProfile(token, updates as any);
       setUser(updated);
       await authStorage.setItem('aasaan_user', JSON.stringify(updated));
+      return updated;
     } catch (err) {
       throw err;
     }

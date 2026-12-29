@@ -20,6 +20,7 @@ import { offlineCacheKey, readOfflineCache, writeOfflineCache } from '../utils/o
 import { buildTimeAgo } from '../utils/commonUtils';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { ScreenNav } from '../navigation/types';
 
 type RequestTab = 'active' | 'completed';
 type RequestsByTab = Record<RequestTab, any[]>;
@@ -33,7 +34,7 @@ type RequestsByTab = Record<RequestTab, any[]>;
 const WorkRequestsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const { token, user } = useAuth();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<ScreenNav>();
   const { t } = useI18n();
   const timeAgo = buildTimeAgo(t);
   const [requestsByTab, setRequestsByTab] = useState<RequestsByTab>({

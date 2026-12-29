@@ -13,6 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { acceptWorkRequest, listWorkRequests, undoAccept } from '../api';
 import { useAuth } from '../contexts/AuthContext';
@@ -39,6 +40,8 @@ import { translateText } from '../services/translation';
 import { transliterateRomanizedHindi } from '../utils/hindiTransliteration';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import { getNextOnboardingRoute, resetToAuthenticatedRoute } from '../navigation/authRoutes';
+import type { ScreenNav, TabParamList, RootNav } from '../navigation/types';
 
 async function translateValues(values: string[], locale: string, sourceLocale: string | undefined,
     isCancelled: () => boolean, onUpdate: (translations: Record<string, string>) => void) {
@@ -60,18 +63,6 @@ async function translateValues(values: string[], locale: string, sourceLocale: s
       onUpdate({ ...translations });
     }
   }
-}
-
-/** Helper: ensure provider has completed profile before using this screen */
-function validateProviderProfile(user: any): { ok: boolean; next: 'services' | 'location' | null } {
-  if (!user || user.role !== 'serviceProvider') return { ok: true, next: null };
-  const sp = user.serviceProviderInfo || {};
-  const hasServices = Array.isArray(sp.services) && sp.services.length > 0;
-  const hasLocation = !!sp.location && typeof sp.location.lat === 'number' && typeof sp.location.lng === 'number';
-  const validRadius = typeof sp.radius === 'number' && [5, 10, 15, 20].includes(sp.radius);
-  if (!hasServices) return { ok: false, next: 'services' };
-  if (!hasLocation || !validRadius) return { ok: false, next: 'location' };
-  return { ok: true, next: null };
 }
 
 const SwipeableRequestCard: React.FC<{
@@ -120,8 +111,8 @@ const SwipeableRequestCard: React.FC<{
 const SPWorkRequestsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
   const { token, user } = useAuth();
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<ScreenNav>();
+  const route = useRoute<RouteProp<TabParamList, 'Available'>>();
   const { t, lang } = useI18n();
   const { showToast } = useToast();
   const timeAgo = buildTimeAgo(t);
@@ -224,25 +215,21 @@ const SPWorkRequestsScreen: React.FC = () => {
       const status = err?.response?.status;
       const message = err?.response?.data?.message || '';
       if (status === 400) {
-        const v = validateProviderProfile(user);
-        if (!v.ok) {
-          if (v.next === 'services') {
-            navigation.navigate('SPSelectServices', { mode: 'onboarding', initialSelected: user?.serviceProviderInfo?.services || [] });
-          } else if (v.next === 'location') {
-            navigation.navigate('LocationSelect');
-          }
+        const nextRoute = user ? getNextOnboardingRoute(user) : null;
+        const rootNavigation = navigation.getParent<RootNav>();
+        if (!rootNavigation) throw new Error('Service requests screen requires a root navigator');
+        if (user && nextRoute) {
+          resetToAuthenticatedRoute(rootNavigation, user);
           setRequestError(err);
           return;
         }
-        // If provider profile not found, start services step
         if (/provider profile not found/i.test(message)) {
-          navigation.navigate('SPSelectServices', { mode: 'onboarding' });
+          rootNavigation.reset({ index: 0, routes: [{ name: 'SPSelectServices' }] });
           setRequestError(err);
           return;
         }
-        // If location/radius not defined
         if (/location or radius not defined/i.test(message)) {
-          navigation.navigate('LocationSelect');
+          rootNavigation.reset({ index: 0, routes: [{ name: 'LocationSelect' }] });
           setRequestError(err);
           return;
         }
@@ -275,13 +262,10 @@ const SPWorkRequestsScreen: React.FC = () => {
   useFocusEffect(
     useCallback(() => {
       // Guard: ensure provider profile completeness before loading data
-      const v = validateProviderProfile(user);
-      if (!v.ok) {
-        if (v.next === 'services') {
-          navigation.navigate('SPSelectServices', { mode: 'onboarding', initialSelected: user?.serviceProviderInfo?.services || [] });
-        } else if (v.next === 'location') {
-          navigation.navigate('LocationSelect');
-        }
+      if (user && getNextOnboardingRoute(user)) {
+        const rootNavigation = navigation.getParent<RootNav>();
+        if (!rootNavigation) throw new Error('Service requests screen requires a root navigator');
+        resetToAuthenticatedRoute(rootNavigation, user);
         return;
       }
       fetchRequests();

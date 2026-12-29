@@ -9,6 +9,7 @@ import {
   ActivityIndicator, // Import loader component
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius, surfaces } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
@@ -26,13 +27,14 @@ import ActionButton from '../components/ActionButton';
 import SkeletonLoader from '../components/SkeletonLoader';
 import ProfileAvatar from '../components/ProfileAvatar';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const getProfileAge = (birthYear: number, now = new Date()): number => now.getFullYear() - birthYear;
 
 const WorkRequestDetailsScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'WorkRequestDetails'>>();
   const { token, user } = useAuth();
   const { t } = useI18n();
   const timeAgo = buildTimeAgo(t);

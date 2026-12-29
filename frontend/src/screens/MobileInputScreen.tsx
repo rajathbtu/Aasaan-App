@@ -12,6 +12,7 @@ import {
   Linking,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
@@ -30,6 +31,7 @@ import { spacing, colors, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { TRUECALLER_APP_KEY } from '../config';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { AuthNav, AuthParamList } from '../navigation/types';
 
 const TRUECALLER_WEB_VERIFY_OPTIONS = {
   type: 'popup', // 'btmsheet' | 'popup'
@@ -50,9 +52,9 @@ const TRUECALLER_WEB_VERIFY_OPTIONS = {
 /** Screen for starting OTP or Truecaller login with a mobile number. */
 const MobileInputScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { language } = (route.params as any) || {};
+  const navigation = useNavigation<AuthNav>();
+  const route = useRoute<RouteProp<AuthParamList, 'MobileInput'>>();
+  const { language } = route.params || {};
   const { t } = useI18n(language);
   const { login } = useAuth();
   const [phone, setPhone] = useState('');

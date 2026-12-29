@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { verifyOtp } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -22,12 +23,13 @@ import OtpInput from '../components/OtpInput';
 import { spacing, colors, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { AuthNav, AuthParamList } from '../navigation/types';
 
 const OTPVerificationScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { phone, language } = (route.params as any) || {};
+  const navigation = useNavigation<AuthNav>();
+  const route = useRoute<RouteProp<AuthParamList, 'OTPVerification'>>();
+  const { phone, language } = route.params || {};
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, user } = useAuth();
@@ -38,6 +40,11 @@ const OTPVerificationScreen: React.FC = () => {
   const { t, lang } = useI18n(user?.language || language);
 
   const handleVerify = async () => {
+    if (!phone) {
+      Alert.alert(t('common.error'), t('common.invalidOtp'));
+      navigation.navigate('MobileInput', { language: lang });
+      return;
+    }
     if (otp.length < 4) {
       Alert.alert(t('common.invalidOtp'), t('common.invalidOtpDesc'));
       return;
@@ -47,23 +54,7 @@ const OTPVerificationScreen: React.FC = () => {
       const result: any = await verifyOtp(phone, Number(otp), lang);
       if (result.token) {
         await login(result.token, result.user);
-        if (result.needsNameCompletion) {
-          navigation.getParent()?.navigate('NameDetailsUpdate', { language: lang });
-          return;
-        }
-        const user = result.user;
-        if (user.role === 'serviceProvider') {
-          const info = user.serviceProviderInfo || {};
-          if (!info.services || info.services.length === 0) {
-            navigation.navigate('SPSelectServices');
-            return;
-          }
-          if (!info.location) {
-            navigation.navigate('LocationSelect');
-            return;
-          }
-        }
-        navigation.navigate(user.role === 'serviceProvider' ? 'SPAvailable' : 'Main');
+        return;
       } else if (result.error) {
         Alert.alert(t('common.error'), result.message || t('common.invalidOtp'));
       }

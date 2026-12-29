@@ -21,16 +21,17 @@ import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useToast } from '../contexts/ToastContext';
 import { prepareTargetLanguage } from '../services/translation';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { AuthOrAppNavigation, AuthOrAppRoute } from '../navigation/types';
  
 const LanguageSelectionScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<AuthOrAppNavigation>();
+  const route = useRoute<AuthOrAppRoute<'LanguageSelection'>>();
   const { setLanguage, user } = useAuth();
   const { showToast } = useToast();
   const preferred = (route.params && route.params.preferred) || undefined;
   // Mode: 'edit' used when opened for profile-update flows, 'onboarding' otherwise
-  const mode: 'edit' | 'onboarding' = (route.params?.mode as any) === 'edit' ? 'edit' : 'onboarding';
+  const mode: 'edit' | 'onboarding' = route.params?.mode === 'edit' ? 'edit' : 'onboarding';
   const [canLeave, setCanLeave] = useState(false);
   const [saving, setSaving] = useState(false);
 

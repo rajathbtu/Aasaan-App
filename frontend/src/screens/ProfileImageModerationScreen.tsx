@@ -14,6 +14,7 @@ import ErrorBanner from '../components/ErrorBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import SafeBottomBanner from '../components/SafeBottomBanner';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav } from '../navigation/types';
 
 interface ProfileImageCandidate {
   id: string;
@@ -24,7 +25,7 @@ interface ProfileImageCandidate {
 
 const ProfileImageModerationScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<RootNav>();
   const { token } = useAuth();
   const { t } = useI18n();
   const [candidates, setCandidates] = useState<ProfileImageCandidate[]>([]);

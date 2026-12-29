@@ -2,7 +2,9 @@ import {
   getPathFromState as defaultGetPathFromState,
   getStateFromPath as defaultGetStateFromPath,
 } from '@react-navigation/native';
+import type { LinkingOptions } from '@react-navigation/native';
 import { Platform } from 'react-native';
+import type { RootParamList } from './types';
 
 /**
  * Deep-linking / browser-URL configuration for React Navigation.
@@ -55,15 +57,15 @@ const getStateFromPath = (path: string, options?: any): any =>
  * Screen name -> URL path mapping.  The structure mirrors the navigators in
  * App.tsx:
  *
- *  - "Auth" holds the unauthenticated onboarding stack (Launch, language,
- *    mobile input, OTP, registration, role and provider onboarding steps).
- *  - "Main" holds the end-user bottom tabs.
- *  - The remaining entries are root-level screens reachable post-auth.
+ *  - "Auth" holds only the pre-authentication flow (Launch, language,
+ *    mobile input and OTP).
+ *  - "Main" holds the role-specific bottom tabs for authenticated users.
+ *  - Onboarding and work-request destinations are root-level routes.
  *
- * A nested navigator without a `path` is transparent, so the onboarding
- * screens above resolve at the top level of the site (e.g. /select-services).
+ * A nested navigator without a `path` is transparent, so the auth screens
+ * resolve at the top level of the site.
  */
-const screens: Record<string, unknown> = {
+const screens: NonNullable<LinkingOptions<RootParamList>['config']>['screens'] = {
   // ---- Onboarding / auth flow (unauthenticated users) ----
   Auth: {
     screens: {
@@ -71,10 +73,9 @@ const screens: Record<string, unknown> = {
       LanguageSelection: 'select-language',
       MobileInput: 'mobile-input',
       OTPVerification: 'verify-otp',
-      NameDetailsUpdate: 'name-details-update',
     },
   },
-  // ---- Main bottom tabs (end users) ----
+  // ---- Main bottom tabs ----
   Main: {
     screens: {
       Create: 'create-request',
@@ -85,6 +86,7 @@ const screens: Record<string, unknown> = {
   },
   // ---- Root-level screens (also registered post-auth in App.tsx) ----
   RoleSelect: 'select-role',
+  NameDetailsUpdate: 'name-details-update',
   SPOnboardSimple: 'onboarding',
   SPSelectServices: 'select-services',
   LocationSelect: 'select-location',
@@ -100,7 +102,7 @@ const screens: Record<string, unknown> = {
   AadhaarKyc: 'aadhaar-verification',
 };
 
-export const linking = {
+export const linking: LinkingOptions<RootParamList> = {
   prefixes: linkingPrefixes,
   getPathFromState,
   getStateFromPath,
@@ -132,7 +134,6 @@ const SCREEN_TITLES: Record<string, string> = {
   Subscription: 'Subscription',
   AadhaarKyc: 'Aadhaar Verification',
   Profile: 'Profile',
-  SPAvailable: 'Available Requests',
   Create: 'Create Request',
   MyRequests: 'My Requests',
   Available: 'Available Requests',

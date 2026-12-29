@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Animated } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import Header from '../components/Header';
@@ -17,18 +18,20 @@ import SafeBottomBanner from '../components/SafeBottomBanner';
 import BlockingLoader from '../components/BlockingLoader';
 import ActionButton from '../components/ActionButton';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import { resetToAuthenticatedRoute } from '../navigation/authRoutes';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const SPSelectServicesScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'SPSelectServices'>>();
   const { user, updateUser } = useAuth();
   const { t, lang } = useI18n();
   const insets = useSafeAreaInsets();
 
-  const mode: 'edit' | 'onboarding' = (route.params?.mode as any) === 'edit' ? 'edit' : 'onboarding';
-  const initialSelected: string[] = Array.isArray(route.params?.initialSelected) ? route.params?.initialSelected : [];
-  const onDone: undefined | ((sel: string[]) => void) = route.params?.onDone;
+  const mode: 'edit' | 'onboarding' = route.params?.mode === 'edit' ? 'edit' : 'onboarding';
+  const initialSelected: string[] = route.params?.initialSelected ?? [];
+  const onDone = route.params?.onDone;
 
   const [selected, setSelected] = useState<string[]>(initialSelected);
   const [showLimitHint, setShowLimitHint] = useState(false);
@@ -76,9 +79,13 @@ const SPSelectServicesScreen: React.FC = () => {
 
     try {
       setSaving(true);
-      await updateUser({ services: selected });
+      const updatedUser = await updateUser({ services: selected });
       setSaveError(null);
-      navigation.navigate('LocationSelect');
+      if (mode === 'edit') {
+        navigation.navigate('LocationSelect');
+      } else if (updatedUser) {
+        resetToAuthenticatedRoute(navigation, updatedUser);
+      }
     } catch (err: any) {
       setSaveError(err);
     } finally {

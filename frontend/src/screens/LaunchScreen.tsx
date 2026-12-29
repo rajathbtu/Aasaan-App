@@ -5,6 +5,7 @@ import { useI18n } from '../i18n';
 import { colors, spacing } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { AuthNav } from '../navigation/types';
 
 /**
  * A simple splash screen shown on startup.  It displays the app name
@@ -15,7 +16,7 @@ import { useThemeStyles } from '../contexts/ThemeContext';
  */
 const LaunchScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<AuthNav>();
   const { t } = useI18n();
   useEffect(() => {
     const timer = setTimeout(() => {

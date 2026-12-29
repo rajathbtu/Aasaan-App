@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNotificationCount } from '../contexts/NotificationCountContext';
 import ProfileAvatar from './ProfileAvatar';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { ScreenNav } from '../navigation/types';
 
 type HeaderProps = {
   title: string;
@@ -46,7 +47,7 @@ const Header: React.FC<HeaderProps> = ({
   titleStyle,
 }) => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<ScreenNav>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { unreadCount } = useNotificationCount();

@@ -19,10 +19,11 @@ import { analyzeWorkRequest } from '../api';
 import { offlineCacheKey, readOfflineCache } from '../utils/offlineCache';
 import useScrolledPastBoundary from '../hooks/useScrolledPastBoundary';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { ScreenNav } from '../navigation/types';
 
 const WorkRequestSelectServiceScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<ScreenNav>();
   const { t } = useI18n();
   const { showToast } = useToast();
 
@@ -66,7 +67,7 @@ const WorkRequestSelectServiceScreen: React.FC = () => {
       serviceTags: service.tags || [],
       serviceIconUrl: service.iconUrl,
       serviceColor: service.color,
-      mode: 'requestcreation',
+      mode: 'requestcreation' as const,
       ...prefill,
     };
     if (savedLocation && Number.isFinite(savedLocation.lat) && Number.isFinite(savedLocation.lng)) {

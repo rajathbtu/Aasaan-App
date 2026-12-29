@@ -21,6 +21,7 @@ import SafeBottomBanner from '../components/SafeBottomBanner';
 import InfoBanner from '../components/InfoBanner';
 import ActionButton from '../components/ActionButton';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav } from '../navigation/types';
 
 // Pricing config
 const PLAN_PRICING: Record<'basic' | 'pro', { priceInr: number; points: number }> = {
@@ -43,7 +44,7 @@ const VIOLET_BORDER = '#ddd6fe';
 const SubscriptionScreen: React.FC = () => {
   const { colors, tints, styles } = useThemeStyles(createStyles);
   const { token, user, refreshUser } = useAuth();
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<RootNav>();
   const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<'basic' | 'pro' | null>(null);

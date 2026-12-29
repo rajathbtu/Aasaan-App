@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation, useRoute, usePreventRemove } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
@@ -8,6 +9,7 @@ import { useI18n } from '../i18n';
 import WorkRequestCard from '../components/WorkRequestCard';
 import ActionButton from '../components/ActionButton';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 /**
  * Confirmation screen displayed after a work request has been created.
@@ -18,10 +20,10 @@ import { useThemeStyles } from '../contexts/ThemeContext';
  */
 const WorkRequestCreatedScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'WorkRequestCreated'>>();
   const { t } = useI18n();
-  const { request, locationName: locationNameParam, serviceName: serviceNameParam } = (route.params as any) || {};
+  const { request, locationName: locationNameParam, serviceName: serviceNameParam } = route.params || {};
   const displayRequest = request && {
     ...request,
     serviceName: request.serviceName || serviceNameParam || request.service || 'Service',

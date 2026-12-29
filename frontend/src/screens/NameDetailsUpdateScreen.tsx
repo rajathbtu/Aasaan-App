@@ -17,6 +17,9 @@ import VoiceGuide from '../components/VoiceGuide';
 import { spacing, colors, radius } from '../theme';
 import type { ThemeColors, ThemeSurfaces } from '../theme';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import { resetToAuthenticatedRoute } from '../navigation/authRoutes';
+import type { RootNav, RootParamList } from '../navigation/types';
+import type { RouteProp } from '@react-navigation/native';
 
 /**
  * Collects the user's full name after successful OTP verification.
@@ -24,9 +27,9 @@ import { useThemeStyles } from '../contexts/ThemeContext';
  */
 const NameDetailsUpdateScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { language } = (route.params as any) || {};
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'NameDetailsUpdate'>>();
+  const { language } = route.params || {};
   const { t } = useI18n(language);
   const { user, updateUser } = useAuth();
   const [name, setName] = useState(user?.name || '');
@@ -47,8 +50,8 @@ const NameDetailsUpdateScreen: React.FC = () => {
 
     try {
       setLoading(true);
-      await updateUser({ name: name_trimmed });
-      navigation.goBack();
+      const updatedUser = await updateUser({ name: name_trimmed });
+      if (updatedUser) resetToAuthenticatedRoute(navigation, updatedUser);
     } catch (err: any) {
       Alert.alert(t('common.error'), err.message || 'Failed to update name');
     } finally {

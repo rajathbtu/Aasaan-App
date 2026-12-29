@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../i18n';
 import { completeOnboarding, sendOtp } from '../api';
 import Header from '../components/Header';
 import { spacing } from '../theme';
 import { useTheme } from '../contexts/ThemeContext';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 type DeepLinkParams = {
   data?: string;
@@ -28,8 +30,8 @@ const getDeepLinkParams = (params: Record<string, unknown> | undefined): DeepLin
 
 const SPOnboardSimpleScreen: React.FC = () => {
   const { colors } = useTheme();
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'SPOnboardSimple'>>();
   const { user, token, login, logout, loading: authLoading } = useAuth();
   const { t } = useI18n();
   const [loading, setLoading] = useState(true);

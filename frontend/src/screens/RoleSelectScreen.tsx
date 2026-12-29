@@ -1,6 +1,7 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, BackHandler } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Header from '../components/Header';
 import VoiceGuide from '../components/VoiceGuide';
@@ -12,6 +13,8 @@ import { useI18n } from '../i18n';
 import { getLanguageDisplay } from '../data/languages';
 import BlockingLoader from '../components/BlockingLoader';
 import { useThemeStyles } from '../contexts/ThemeContext';
+import { resetToAuthenticatedRoute } from '../navigation/authRoutes';
+import type { RootNav, RootParamList } from '../navigation/types';
 
 const STICKY_HEIGHT = 96; // approx height of the bottom CTA area (padding + button + note)
 
@@ -23,16 +26,17 @@ const STICKY_HEIGHT = 96; // approx height of the bottom CTA area (padding + but
  */
 const RoleSelectScreen: React.FC = () => {
   const { colors, styles } = useThemeStyles(createStyles);
-  const navigation = useNavigation<any>();
-  const route = useRoute<any>();
+  const navigation = useNavigation<RootNav>();
+  const route = useRoute<RouteProp<RootParamList, 'RoleSelect'>>();
   // Mode: 'edit' when opened from profile-update flows, otherwise 'onboarding'
-  const mode: 'edit' | 'onboarding' = (route.params?.mode as any) === 'edit' ? 'edit' : 'onboarding';
+  const mode: 'edit' | 'onboarding' = route.params?.mode === 'edit' ? 'edit' : 'onboarding';
   const { user, updateUser } = useAuth();
   const { t, lang } = useI18n();
   const [selectedRole, setSelectedRole] = useState<'endUser' | 'serviceProvider' | null>(
     user?.role === 'endUser' || user?.role === 'serviceProvider' ? (user.role as 'endUser' | 'serviceProvider') : null
   );
   const [saving, setSaving] = useState(false);
+  const allowOnboardingNavigation = useRef(false);
 
   const languageDisplay = useMemo(() => getLanguageDisplay(lang), [lang]);
 
@@ -40,11 +44,16 @@ const RoleSelectScreen: React.FC = () => {
     if (!selectedRole) return;
     try {
       setSaving(true);
-      await updateUser({ role: selectedRole });
-      if (selectedRole === 'serviceProvider') {
-        navigation.navigate('SPSelectServices');
-      } else {
-        navigation.navigate('Main');
+      const updatedUser = await updateUser({ role: selectedRole });
+      if (mode === 'edit') {
+        if (selectedRole === 'serviceProvider') {
+          navigation.navigate('SPSelectServices', { mode: 'edit' });
+        } else {
+          navigation.navigate('Main');
+        }
+      } else if (updatedUser) {
+        allowOnboardingNavigation.current = true;
+        resetToAuthenticatedRoute(navigation, updatedUser);
       }
     } catch (err: any) {
       Alert.alert(t('common.error'), err?.message || t('roleSelect.updateRoleError'));
@@ -102,8 +111,8 @@ const RoleSelectScreen: React.FC = () => {
 
     const backHandler = () => true;
 
-    const unsubscribe = navigation.addListener('beforeRemove', (e: any) => {
-      e.preventDefault(); // Disable going back during onboarding
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      if (!allowOnboardingNavigation.current) e.preventDefault();
     });
 
     const backHandlerListener = BackHandler.addEventListener('hardwareBackPress', backHandler);

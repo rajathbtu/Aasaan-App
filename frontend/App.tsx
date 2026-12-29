@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import 'react-native-get-random-values'; 
-import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, DarkTheme, DefaultTheme, NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,12 +9,11 @@ import { View, ActivityIndicator, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { locationManager } from './src/services/LocationManager';
 import { NotificationCountProvider, useNotificationCount } from './src/contexts/NotificationCountContext';
 import { ToastProvider } from './src/contexts/ToastContext';
 import { markNotificationRead } from './src/api';
-import { radius, spacing } from './src/theme';
+import { radius } from './src/theme';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import * as Notifications from 'expo-notifications';
 
@@ -40,9 +39,11 @@ import SPSelectServicesScreen from './src/screens/SPSelectServicesScreen';
 import SPOnboardSimpleScreen from './src/screens/SPOnboardSimpleScreen';
 import LocationSelectScreen from './src/screens/LocationSelectScreen';
 import SPWorkRequestsScreen from './src/screens/SPWorkRequestsScreen';
-import { getNotificationNavigationTarget, NotificationUserRole } from './src/utils/notificationNavigation';
+import { getNotificationRoute, NotificationUserRole } from './src/navigation/notificationRoutes';
 import { linking, documentTitle} from './src/navigation/linking';
 import ProfileAvatar from './src/components/ProfileAvatar';
+import { getAuthenticatedRoute, getNextOnboardingRoute, resetToAuthenticatedRoute } from './src/navigation/authRoutes';
+import type { AuthParamList, TabParamList, RootNav, RootParamList, } from './src/navigation/types';
 
 const customFonts = { 
   ...Ionicons.font, // this is required for Ionicons to work properly
@@ -66,16 +67,27 @@ const customFonts = {
 };
 
 // Define stack navigators
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
-const navigationRef = React.createRef<any>();
+const RootStack = createNativeStackNavigator<RootParamList>();
+const AuthStack = createNativeStackNavigator<AuthParamList>();
+const Tab = createBottomTabNavigator<TabParamList>();
+const navigationRef = createNavigationContainerRef<RootParamList>();
 const pendingNotification = { value: null as { type: string; requestId: string } | null };
 
-function navigateToNotificationTarget(role: NotificationUserRole, type: string, requestId: string): boolean {
-  const target = getNotificationNavigationTarget(role, type, requestId);
+function navigateToNotificationTarget(role: NotificationUserRole, notificationType: string, requestId: string): boolean {
+  const target = getNotificationRoute(role, notificationType, requestId);
   if (!target) return true;
-  navigationRef.current?.navigate(target.screen, target.params);
-  return true;
+
+  switch (target.screen) {
+    case 'Main':
+      navigationRef.current?.navigate('Main', target.params);
+      return true;
+    case 'WorkRequestDetails':
+      navigationRef.current?.navigate('WorkRequestDetails', target.params);
+      return true;
+    default:
+      const exhaustiveCheck: never = target;
+      return false;
+  }
 }
 
 function NotificationHandler({ navigationReady }: { navigationReady: boolean }) {
@@ -143,8 +155,7 @@ function RootNavigator() {
   // conditional screen swap.  Reset the root stack to the auth flow so the
   // user lands on the launch screen.
   useEffect(() => {
-    if (wasAuthenticated.current && !user &&
-          navigationRef.current?.getCurrentRoute()?.name !== 'SPOnboardSimple') {
+    if (wasAuthenticated.current && !user) {
       navigationRef.current?.reset({ index: 0, routes: [{ name: 'Auth' }] });
     }
     wasAuthenticated.current = !!user;
@@ -157,78 +168,65 @@ function RootNavigator() {
       </View>
     );
   }
-  const needsRole = !!user && !user.role;
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <RootStack.Navigator
+      key={user ? 'authenticated' : 'unauthenticated'}
+      initialRouteName={user ? getAuthenticatedRoute(user) : 'Auth'}
+      screenOptions={{ headerShown: false }}>
       {user ? (
-        needsRole ? (
-          // Force role selection before accessing the app
-          <>
-            <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
-            {/* Allow SP onboarding steps directly after role selection */}
-            <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
-            <Stack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
-            <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
-            <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
-            {/* Language change if needed */}
-            <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
-          </>
-        ) : (
-          <>
-            {/* Main tab navigator for regular users, direct screens for providers */}
-            {user.role === 'serviceProvider' ? (
-              <>
-                <Stack.Screen name="SPAvailable" component={SPWorkRequestsScreen} />
-                <Stack.Screen name="Profile" component={ProfileScreen} />
-              </>
-            ) : (
-              <Stack.Screen name="Main" component={MainTabs} />
-            )}
-            {/* Screens accessible post-auth */}
-            <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
-            <Stack.Screen name="WorkRequestAddDetails" component={LocationSelectScreen} />
-            <Stack.Screen name="WorkRequestSelectTags" component={WorkRequestSelectTagsScreen} />
-            <Stack.Screen name="WorkRequestCreated" component={WorkRequestCreatedScreen} />
-            <Stack.Screen name="BoostRequest" component={BoostRequestScreen} />
-            <Stack.Screen name="WorkRequestDetails" component={WorkRequestDetailsScreen} />
-            <Stack.Screen name="Notifications" component={NotificationsScreen} />
-            <Stack.Screen name="Subscription" component={SubscriptionScreen} />
-            <Stack.Screen name="ProfileImageModeration" component={ProfileImageModerationScreen} />
-            <Stack.Screen name="AadhaarKyc" component={SandboxAadhaarOfflineEkycScreen} />
-            {/* Provider tools */}
-            <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
-            <Stack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
-            <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
-            <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
-            {/* Language change from Profile */}
-            <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
-          </>
-        )
+        <>
+          {/* Register the destination and onboarding routes together so profile completion can start at any step. */}
+          {user.role === 'serviceProvider' || user.role === 'endUser' ? (
+            <RootStack.Screen name="Main" component={MainTabsEntry} />
+          ) : null}
+          <RootStack.Screen name="RoleSelect" component={RoleSelectScreen} />
+          <RootStack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
+          <RootStack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
+          <RootStack.Screen name="LocationSelect" component={LocationSelectScreen} />
+          <RootStack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
+          <RootStack.Screen name="WorkRequestAddDetails" component={LocationSelectScreen} initialParams={{ mode: 'requestcreation' }} />
+          <RootStack.Screen name="WorkRequestSelectTags" component={WorkRequestSelectTagsScreen} />
+          <RootStack.Screen name="WorkRequestCreated" component={WorkRequestCreatedScreen} />
+          <RootStack.Screen name="BoostRequest" component={BoostRequestScreen} />
+          <RootStack.Screen name="WorkRequestDetails" component={WorkRequestDetailsScreen} />
+          <RootStack.Screen name="Notifications" component={NotificationsScreen} />
+          <RootStack.Screen name="Subscription" component={SubscriptionScreen} />
+          <RootStack.Screen name="ProfileImageModeration" component={ProfileImageModerationScreen} />
+          <RootStack.Screen name="AadhaarKyc" component={SandboxAadhaarOfflineEkycScreen} />
+          <RootStack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
+        </>
       ) : (
         <>
-          <Stack.Screen name="Auth" component={AuthStack} />
-          <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
-          <Stack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
+          <RootStack.Screen name="Auth" component={AuthenticationStack} />
+          <RootStack.Screen name="RoleSelect" component={UnauthenticatedRoleSelectRoute} />
+          <RootStack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
+          <RootStack.Screen name="SPOnboardSimple" component={SPOnboardSimpleScreen} />
         </>
       )}
-    </Stack.Navigator>
+    </RootStack.Navigator>
   );
 }
 
-// Authentication and onboarding flow
-function AuthStack() {
+// Pre-authentication flow; post-login onboarding belongs to the root stack.
+function AuthenticationStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Launch" component={LaunchScreen} />
-      <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
-      <Stack.Screen name="MobileInput" component={MobileInputScreen} />
-      <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
-      <Stack.Screen name="NameDetailsUpdate" component={NameDetailsUpdateScreen} />
-      <Stack.Screen name="RoleSelect" component={RoleSelectScreen} />
-      <Stack.Screen name="SPSelectServices" component={SPSelectServicesScreen} />
-      <Stack.Screen name="LocationSelect" component={LocationSelectScreen} />
-    </Stack.Navigator>
+    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
+      <AuthStack.Screen name="Launch" component={LaunchScreen} />
+      <AuthStack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
+      <AuthStack.Screen name="MobileInput" component={MobileInputScreen} />
+      <AuthStack.Screen name="OTPVerification" component={OTPVerificationScreen} />
+    </AuthStack.Navigator>
   );
+}
+
+function UnauthenticatedRoleSelectRoute() {
+  const navigation = useNavigation<RootNav>();
+
+  useEffect(() => {
+    navigation.replace('Auth');
+  }, [navigation]);
+
+  return null;
 }
 
 // Main application tabs differ based on the user role
@@ -314,39 +312,18 @@ function MainTabs() {
   );
 }
 
-// Navigation stack type definitions
-type AuthStackParamList = {
-  Launch: undefined;
-  LanguageSelection: undefined;
-  MobileInput: undefined;
-  OTPVerification: undefined;
-  NameDetailsUpdate: { language?: string };
-  RoleSelect: undefined;
-  SPSelectServices: undefined;
-  SPOnboardSimple: undefined;
-  LocationSelect: undefined;
-};
+function MainTabsEntry() {
+  const { user } = useAuth();
+  const navigation = useNavigation<RootNav>();
+  const nextRoute = getNextOnboardingRoute(user);
 
-type RootStackParamList = {
-  Main: undefined;
-  RoleSelect: undefined;
-  WorkRequestAddDetails: undefined;
-  WorkRequestSelectTags: undefined;
-  WorkRequestCreated: undefined;
-  BoostRequest: undefined;
-  WorkRequestDetails: undefined;
-  Notifications: undefined;
-  Subscription: undefined;
-  SPSelectServices: undefined;
-  NameDetailsUpdate: { language?: string };
-  LocationSelect: undefined;
-  LanguageSelection: undefined;
-  AadhaarKyc: undefined;
-  Auth: undefined;
-};
+  useEffect(() => {
+    if (user && nextRoute) resetToAuthenticatedRoute(navigation, user);
+  }, [navigation, nextRoute, user]);
 
-export type AuthStackNavigationProp = NativeStackNavigationProp<AuthStackParamList>;
-export type RootStackNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+  if (!user || nextRoute) return null;
+  return <MainTabs />;
+}
 
 function AppContent() {
   const [navigationReady, setNavigationReady] = React.useState(false);
@@ -383,8 +360,8 @@ function AppContent() {
             <NavigationContainer
               ref={navigationRef}
               onReady={() => setNavigationReady(true)}
-              linking={linking as any}
-              documentTitle={documentTitle as any}
+              linking={linking}
+              documentTitle={documentTitle}
               theme={navigationTheme}
             >
               <StatusBar style={isDark ? 'light' : 'dark'} />
